@@ -1,0 +1,20 @@
+header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #138ff4;
+      color: white;
+      padding: 1.25rem 2rem;
+      font-size: 1.5rem;
+      font-weight: bold;  
+}
+
+button {
+      width: 100px;
+      height: 50px;
+      display:-moz-grid-group
+}
+
+div {
+      text-align: right;
+}

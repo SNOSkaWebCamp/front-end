@@ -1,0 +1,10 @@
+p {
+    display: flex;
+    flex-direction: row;
+    border: 1px solid blue;
+}
+
+.error {
+    border: 2px solid red;
+}
+
