@@ -207,22 +207,43 @@ const Reg = () => {
 
     return (
       <>
-        <UppearBar dis={1} />
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center'  }}>
-          <h3>Регистрация</h3>
+        <div class="reg">
+          <div class="sign">
+            <h3>Регистрация</h3>
+          </div>  
           <form id="form">
-            <p>
-              <input type="text" placeholder="Введите эл. почту"/>
+            <p >
+              <input type="text" placeholder="Введите имя" id="uppear"/>
             </p>
             <p>
-              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль"/>
+              <input type="text" placeholder="Введите эл. почту" id="uppear"/>
+            </p>
+            <p>
+              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id="uppear"/>
               <img src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p>
             <p>
-              <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль"/>
+              <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль" id="uppear"/>
               <img src={showPass2 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet2, showPass2)}/>
             </p>
-          </form><button onClick={() => RegFin(document.getElementById('form').elements)}>Вход</button>
+            
+            <div class="choiseOfRole">
+              <p>Выберите роль</p>
+              <p>
+                <input  type="radio" value="buyer" id="lower"/>Я ищу оборудование
+              </p>
+              <p>
+                <input type="radio" value="seller" id="lower"/>Я сдаю оборудование
+              </p>
+            </div>  
+          </form>
+          <button 
+          onClick={() => RegFin(document.getElementById('form').elements)}>
+            Зарегистрироваться
+          </button>
+          <button>
+            Уже есть аккаунт? Войти
+          </button>
 
         </div>
       </>  

@@ -1,10 +1,61 @@
-p {
+.reg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: thin solid blue;
+}
+
+.sign {
+  display: flex;
+  border: thin solid #D9D9D9;
+  border-radius: 14px;
+  width: 300px;
+  height: 50px;
+
+  justify-content: center;
+  align-items: center;
+
+}
+
+#form p {
     display: flex;
     flex-direction: row;
-    border: 1px solid blue;
+    justify-content: center;
 }
+
+#uppear {
+    border: solid 1.5px #D9D9D9;
+    border-radius: 14px;
+    width: 200px;
+    height: 50px;
+}
+
+input::placeholder {
+    font-size: 12px;
+    color: black;
+}
+
+.choiseOfRole {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: thin solid #D9D9D9;
+  border-radius: 14px;
+  width: 410px;
+
+  gap: 5px;
+  padding: 5px 0;
+
+}
+
+.choiseOfRole p {
+    margin: 0 10px;
+
+}
+
 
 .error {
     border: 2px solid red;
 }
+
 

@@ -5,7 +5,7 @@ const UppearBar = (props) => {
   return (
     <header>
       <span>Маркетплейс</span>
-      <div>
+      <div >
         <Link to="/reg" >
           <button disabled={props.dis == 1}>Регистрация</button>
         </Link>
