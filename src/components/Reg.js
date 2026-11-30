@@ -3,6 +3,7 @@ import { useState } from 'react';
 import UppearBar from "./UppearBar"
 import vis from '../icons/vis.png';
 import invis from '../icons/invis.png';
+import { Link } from 'react-router-dom';
 
 
 function ValidEmail(email) {
@@ -156,41 +157,47 @@ function ValidPass(password) {
 
 function RegFin(data) {
   const forma = document.getElementById('form')
-  for (var i=0; i<=2; i++) forma[i].classList.remove('error')
+  for (var i=0; i<=3; i++) forma[i].classList.remove('error')
 
   //Проверка на пустоту полей
   if (data[0].value == '') {
-    forma[0].classList.add("error")
-    alert('Не указана эл. почта!')
+    forma[0].classList.add('error');
+    alert('Имя не введено!')
   }
+
   if (data[1].value == '') {
     forma[1].classList.add("error")
-    alert('Не введён пароль!')
+    alert('Не указана эл. почта!')
   }
   if (data[2].value == '') {
     forma[2].classList.add("error")
+    alert('Не введён пароль!')
+  }
+  if (data[3].value == '') {
+    forma[3].classList.add("error")
     alert('Пароль повторно не введён!')
   }
-  if ((forma[0].classList.contains('error')) || (forma[1].classList.contains('error')) || (forma[2].classList.contains('error'))) return;
-  
+
+  if ((forma[0].classList.contains('error')) || (forma[1].classList.contains('error')) || (forma[2].classList.contains('error')) || (forma[3].classList.contains('error'))) return;
+
   //Валидация email
-  if (ValidEmail(data[0].value) != null) {
-    data[0].classList.add("error")
-    alert(ValidEmail(data[0].value))
+  if (ValidEmail(data[1].value) != null) {
+    data[1].classList.add("error")
+    alert(ValidEmail(data[1].value))
     return;
   }
 
   //Валидация пароля
-  if (ValidPass(data[1].value) != null) {
-    data[1].classList.add("error")
-    alert(ValidPass(data[1].value))
+  if (ValidPass(data[2].value) != null) {
+    data[2].classList.add("error")
+    alert(ValidPass(data[2].value))
     return;
   }
 
   //Проверка на совпадение паролей
-  if (data[1].value !== data[2].value) {
-    forma[1].classList.add("error")
+  if (data[2].value !== data[3].value) {
     forma[2].classList.add("error")
+    forma[3].classList.add("error")
     alert('Пароли не совпадают!')
     return;
   }
@@ -220,30 +227,36 @@ const Reg = () => {
             </p>
             <p>
               <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id="uppear"/>
-              <img src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
+              <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p>
             <p>
               <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль" id="uppear"/>
-              <img src={showPass2 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet2, showPass2)}/>
+              <img class='eye' src={showPass2 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet2, showPass2)}/>
             </p>
             
             <div class="choiseOfRole">
               <p>Выберите роль</p>
-              <p>
+              <div>
                 <input  type="radio" value="buyer" id="lower"/>Я ищу оборудование
-              </p>
-              <p>
+              </div>
+              <div>
                 <input type="radio" value="seller" id="lower"/>Я сдаю оборудование
-              </p>
+              </div>
             </div>  
           </form>
-          <button 
-          onClick={() => RegFin(document.getElementById('form').elements)}>
-            Зарегистрироваться
-          </button>
-          <button>
-            Уже есть аккаунт? Войти
-          </button>
+
+          <div class="lowerButtons">
+            <button 
+              onClick={() => RegFin(document.getElementById('form').elements)}>
+              Зарегистрироваться
+            </button>
+
+            <Link to="/auth" >
+              <button>
+                Уже есть аккаунт? Войти
+              </button>
+            </Link>
+          </div>
 
         </div>
       </>  
