@@ -1,3 +1,4 @@
+import './CSS/Auth.css'
 import { useState } from 'react';
 import UppearBar from "./UppearBar"
 import { Link } from 'react-router-dom';
@@ -6,31 +7,37 @@ import invis from '../icons/invis.png';
 
 
 const Auth = () => {
-    const [showPass, showPassSet] = useState(false)
-    const changePass = (el) => {
+    const [showPass1, showPassSet1] = useState(false)
+    const [showPass2, showPassSet2] = useState(false)
+    const changePass = (el, func, val) => {
       el.preventDefault();
-      showPassSet(!showPass)
+      func(!val)
     }
 
     return (
       <>
-        <UppearBar dis={2} />
         <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <h3>Вход</h3>
-          <form>
+          <div class="sign">
+            <h3>Вход в систему</h3>
+          </div>  
+          <form id="form">
             <p>
-              <input type="text" placeholder="Введите эл. почту"/>
+              <input type="text" placeholder="Введите эл. почту" id="uppear"/>
             </p>
-            <p style={{display: 'flex'}}>
-              <input type={showPass == 0 ? "password" : "text"} placeholder="Введите пароль"/>
-              <img src={showPass == 1 ? vis : invis} onClick={(el) => changePass(el)}/>
-            </p>
-          </form><button>Вход</button>
+            <p>
+              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id="uppear"/>
+              <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
+            </p> 
+          </form>
+
+          <button>Вход</button>
           
+          <div class="choiseOfRole">
           <Link to="/reg" >
             <button onClick={{}}>Нет аккаунта? Зарегистрироваться</button>
           </Link> 
           <button>Забыли пароль?</button>
+          </div>
         </div>
       </>  
     )
