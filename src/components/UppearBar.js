@@ -1,13 +1,13 @@
-import './CSS/UppearBar.css'
+import styles from './CSS/UppearBar.module.css'
 import { Link } from 'react-router-dom';
 
 const UppearBar = (props) => {
   return (
-    <header>
+    <header class={StyleSheet.header}>
       <span>Маркетплейс</span>
-      <div >
+      <div class={styles.div} >
         <Link to="/reg" >
-          <button disabled={props.dis == 1}>Регистрация</button>
+          <button class={styles.button} disabled={props.dis == 1}>Регистрация</button>
         </Link>
         <Link to="/auth" >
           <button disabled={props.dis == 2}>Вход</button>

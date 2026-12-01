@@ -1,4 +1,4 @@
-header {
+.header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -9,12 +9,12 @@ header {
       font-weight: bold;  
 }
 
-button {
+.button {
       width: 100px;
       height: 50px;
       display:-moz-grid-group
 }
 
-div {
+.div {
       text-align: right;
 }

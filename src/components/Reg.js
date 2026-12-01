@@ -1,4 +1,4 @@
-import './CSS/Reg.css'
+import styles from './CSS/Reg.module.css'
 import { useState } from 'react';
 import UppearBar from "./UppearBar"
 import vis from '../icons/vis.png';
@@ -214,45 +214,45 @@ const Reg = () => {
 
     return (
       <>
-        <div class="reg">
-          <div class="sign">
+        <div class={styles.reg}>
+          <div class={styles.sign}>
             <h3>Регистрация</h3>
           </div>  
-          <form id="form">
+          <form id='form' class={styles.form}>
             <p >
-              <input type="text" placeholder="Введите имя" id="uppear"/>
+              <input type="text" placeholder="Введите имя" id={styles.uppear}/>
             </p>
             <p>
-              <input type="text" placeholder="Введите эл. почту" id="uppear"/>
+              <input type="text" placeholder="Введите эл. почту" id={styles.uppear}/>
             </p>
             <p>
-              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id="uppear"/>
+              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id={styles.uppear}/>
               <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p>
             <p>
-              <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль" id="uppear"/>
+              <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль" id={styles.uppear}/>
               <img class='eye' src={showPass2 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet2, showPass2)}/>
             </p>
             
-            <div class="choiseOfRole">
+            <div class={styles.choiseOfRole}>
               <p>Выберите роль</p>
               <div>
-                <input  type="radio" value="buyer" id="lower"/>Я ищу оборудование
+                <input  type="radio" value="buyer" id={styles.lower}/>Я ищу оборудование
               </div>
               <div>
-                <input type="radio" value="seller" id="lower"/>Я сдаю оборудование
+                <input type="radio" value="seller" id={styles.lower}/>Я сдаю оборудование
               </div>
             </div>  
           </form>
 
-          <div class="lowerButtons">
-            <button 
-              onClick={() => RegFin(document.getElementById('form').elements)}>
+          <div class={styles.lowerButtons}>
+            <button class={styles.regBut}
+              onClick={(e) => RegFin(document.getElementById('styles.form').elements)}>
               Зарегистрироваться
             </button>
 
-            <Link to="/auth" >
-              <button>
+            <Link to="/auth" class={styles.authBut}>
+              <button class={styles.authBut}>
                 Уже есть аккаунт? Войти
               </button>
             </Link>

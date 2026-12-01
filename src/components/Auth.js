@@ -1,4 +1,4 @@
-import './CSS/Auth.css'
+import styles from './CSS/Auth.module.css'
 import { useState } from 'react';
 import UppearBar from "./UppearBar"
 import { Link } from 'react-router-dom';
@@ -16,23 +16,23 @@ const Auth = () => {
 
     return (
       <>
-        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div class="sign">
+        <div class={styles.auth}>
+          <div class={styles.sign}>
             <h3>Вход в систему</h3>
           </div>  
-          <form id="form">
+          <form id={styles.form}>
             <p>
-              <input type="text" placeholder="Введите эл. почту" id="uppear"/>
+              <input type="text" placeholder="Введите эл. почту" id={styles.uppear}/>
             </p>
             <p>
-              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id="uppear"/>
+              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id={styles.uppear}/>
               <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p> 
           </form>
 
-          <button>Вход</button>
+          <button class={styles.enter}>Вход</button>
           
-          <div class="choiseOfRole">
+          <div class={styles.lowerButtons}>
           <Link to="/reg" >
             <button onClick={{}}>Нет аккаунта? Зарегистрироваться</button>
           </Link> 

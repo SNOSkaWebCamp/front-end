@@ -2,7 +2,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    border: thin solid blue;
 }
 
 .sign {
@@ -17,7 +16,7 @@
 
 }
 
-#form p {
+.form p {
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -77,20 +76,26 @@ input::placeholder {
 }
 
 
-.lowerButtons button:first-child {
+.regBut{
     width: 75%;
+    height: 50px;
     border-color: black;
     border-radius: 14px;
     background-color: #1B74F8;
 }
 
-.lowerButtons button:first-child:hover {
+.regBut:hover {
     background-color: #6ea8ff;
 }
 
 
-.lowerButtons button:last-child {
+a.authBut {
+    display: block;
     width: 100%;
+}
+button.authBut {
+    width: 100%;
+    height: 50px;
     border-color: black;
     border-radius: 14px;
     background-color: white;
