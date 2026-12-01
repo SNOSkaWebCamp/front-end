@@ -16,8 +16,8 @@ const Auth = () => {
 
     return (
       <>
-        <div class={styles.auth}>
-          <div class={styles.sign}>
+        <div className={styles.auth}>
+          <div className={styles.sign}>
             <h3>Вход в систему</h3>
           </div>  
           <form id={styles.form}>
@@ -26,13 +26,13 @@ const Auth = () => {
             </p>
             <p className={styles.offSet}>
               <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id={styles.uppear}/>
-              <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
+              <img className='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p> 
           </form>
 
-          <button class={styles.enter}>Вход</button>
+          <button className={styles.enter}>Вход</button>
           
-          <div class={styles.lowerButtons}>
+          <div className={styles.lowerButtons}>
           <Link to="/reg" >
             <button onClick={{}}>Нет аккаунта? Зарегистрироваться</button>
           </Link> 

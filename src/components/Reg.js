@@ -201,8 +201,21 @@ function RegFin(data) {
     alert('Пароли не совпадают!')
     return;
   }
+
+  //Если всё пройдено, то формируется объект и отправляется в запрос
+  const userData = {
+    name: forma[0].value,
+    email: forma[1].value,
+    password: forma[2].value,
+    role: forma[4].checked == 1 ? forma[4].value : forma[5].value
+  };
+
+  console.log(userData)
 }
 
+async function Request() {
+
+}
 
 const Reg = () => {
     const [showPass1, showPassSet1] = useState(false)
@@ -214,11 +227,11 @@ const Reg = () => {
 
     return (
       <>
-        <div class={styles.reg}>
-          <div class={styles.sign}>
+        <div className={styles.reg}>
+          <div className={styles.sign}>
             <h3>Регистрация</h3>
           </div>  
-          <form id='form' class={styles.form}>
+          <form id='form' className={styles.form}>
             <p >
               <input type="text" placeholder="Введите имя" className={styles.uppear}/>
             </p>
@@ -227,17 +240,17 @@ const Reg = () => {
             </p>
             <p className={styles.offSet}>
               <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" className={styles.uppear}/>
-              <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
+              <img className='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p>
             <p className={styles.offSet}>
               <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль" className={styles.uppear}/>
-              <img class='eye' src={showPass2 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet2, showPass2)}/>
+              <img className='eye' src={showPass2 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet2, showPass2)}/>
             </p>
             
-            <div class={styles.choiseOfRole}>
+            <div className={styles.choiseOfRole}>
               <p>Выберите роль</p>
               <div>
-                <input  type="radio" name="role" value="buyer" id={styles.lower}/>
+                <input  type="radio" name="role" value="buyer" checked='True' id={styles.lower}/>
                 <span>Я ищу оборудование</span>
               </div>
               <div>
@@ -247,14 +260,14 @@ const Reg = () => {
             </div>  
           </form>
 
-          <div class={styles.lowerButtons}>
-            <button class={styles.regBut}
+          <div className={styles.lowerButtons}>
+            <button className={styles.regBut}
               onClick={(e) => RegFin(document.getElementById('form').elements)}>
               Зарегистрироваться
             </button>
 
-            <Link to="/auth" class={styles.authBut}>
-              <button class={styles.authBut}>
+            <Link to="/auth" className={styles.authBut}>
+              <button className={styles.authBut}>
                 Уже есть аккаунт? Войти
               </button>
             </Link>

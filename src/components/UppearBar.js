@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 
 const UppearBar = (props) => {
   return (
-    <header class={StyleSheet.header}>
+    <header className={StyleSheet.header}>
       <span>Маркетплейс</span>
-      <div class={styles.div} >
+      <div className={styles.div} >
         <Link to="/reg" >
-          <button class={styles.button} disabled={props.dis == 1}>Регистрация</button>
+          <button className={styles.button} disabled={props.dis == 1}>Регистрация</button>
         </Link>
         <Link to="/auth" >
           <button disabled={props.dis == 2}>Вход</button>
