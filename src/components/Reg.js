@@ -157,47 +157,47 @@ function ValidPass(password) {
 
 function RegFin(data) {
   const forma = document.getElementById('form')
-  for (var i=0; i<=3; i++) forma[i].classList.remove('error')
+  for (var i=0; i<=3; i++) forma[i].classList.remove(styles.error)
 
   //Проверка на пустоту полей
   if (data[0].value == '') {
-    forma[0].classList.add('error');
+    forma[0].classList.add(styles.error);
     alert('Имя не введено!')
   }
 
   if (data[1].value == '') {
-    forma[1].classList.add("error")
+    forma[1].classList.add(styles.error)
     alert('Не указана эл. почта!')
   }
   if (data[2].value == '') {
-    forma[2].classList.add("error")
+    forma[2].classList.add(styles.error)
     alert('Не введён пароль!')
   }
   if (data[3].value == '') {
-    forma[3].classList.add("error")
+    forma[3].classList.add(styles.error)
     alert('Пароль повторно не введён!')
   }
 
-  if ((forma[0].classList.contains('error')) || (forma[1].classList.contains('error')) || (forma[2].classList.contains('error')) || (forma[3].classList.contains('error'))) return;
+  if ((forma[0].classList.contains(styles.error)) || (forma[1].classList.contains(styles.error)) || (forma[2].classList.contains(styles.error)) || (forma[3].classList.contains(styles.error))) return;
 
   //Валидация email
   if (ValidEmail(data[1].value) != null) {
-    data[1].classList.add("error")
+    data[1].classList.add(styles.error)
     alert(ValidEmail(data[1].value))
     return;
   }
 
   //Валидация пароля
   if (ValidPass(data[2].value) != null) {
-    data[2].classList.add("error")
+    data[2].classList.add(styles.error)
     alert(ValidPass(data[2].value))
     return;
   }
 
   //Проверка на совпадение паролей
   if (data[2].value !== data[3].value) {
-    forma[2].classList.add("error")
-    forma[3].classList.add("error")
+    forma[2].classList.add(styles.error)
+    forma[3].classList.add(styles.error)
     alert('Пароли не совпадают!')
     return;
   }
@@ -220,34 +220,36 @@ const Reg = () => {
           </div>  
           <form id='form' class={styles.form}>
             <p >
-              <input type="text" placeholder="Введите имя" id={styles.uppear}/>
+              <input type="text" placeholder="Введите имя" className={styles.uppear}/>
             </p>
             <p>
-              <input type="text" placeholder="Введите эл. почту" id={styles.uppear}/>
+              <input type="text" placeholder="Введите эл. почту" className={styles.uppear}/>
             </p>
-            <p>
-              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id={styles.uppear}/>
+            <p className={styles.offSet}>
+              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" className={styles.uppear}/>
               <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p>
-            <p>
-              <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль" id={styles.uppear}/>
+            <p className={styles.offSet}>
+              <input type={showPass2 == 0 ? "password" : "text"} placeholder="Повторите пароль" className={styles.uppear}/>
               <img class='eye' src={showPass2 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet2, showPass2)}/>
             </p>
             
             <div class={styles.choiseOfRole}>
               <p>Выберите роль</p>
               <div>
-                <input  type="radio" value="buyer" id={styles.lower}/>Я ищу оборудование
+                <input  type="radio" name="role" value="buyer" id={styles.lower}/>
+                <span>Я ищу оборудование</span>
               </div>
               <div>
-                <input type="radio" value="seller" id={styles.lower}/>Я сдаю оборудование
+                <input type="radio" name="role" value="seller" id={styles.lower}/>
+                <span>Я сдаю оборудование</span>
               </div>
             </div>  
           </form>
 
           <div class={styles.lowerButtons}>
             <button class={styles.regBut}
-              onClick={(e) => RegFin(document.getElementById('styles.form').elements)}>
+              onClick={(e) => RegFin(document.getElementById('form').elements)}>
               Зарегистрироваться
             </button>
 

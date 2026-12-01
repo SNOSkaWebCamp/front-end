@@ -40,6 +40,11 @@ input::placeholder {
     height: 40px;
 }
 
+.offSet {
+    margin-left: 40px;
+    gap: 10px;
+}
+
 button.enter {
     width: 200px;
     height: 50px;

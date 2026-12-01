@@ -23,7 +23,7 @@
     align-items: center;
 }
 
-#uppear {
+.uppear {
     border: solid 1.5px #D9D9D9;
     border-radius: 14px;
     width: 200px;
@@ -40,6 +40,11 @@ input::placeholder {
     height: 40px;
 }
 
+.offSet {
+    margin-left: 40px;
+    gap: 10px;
+}
+
 .choiseOfRole {
   display: flex;
   flex-direction: column;
@@ -48,9 +53,16 @@ input::placeholder {
   border-radius: 14px;
   width: 410px;
 
-  gap: 5px;
   padding: 5px 0;
+}
 
+.choiseOfRole div + div {
+    margin-top: 10px;
+}
+
+.choiseOfRole span {
+    margin-left: 25%;
+    text-align: center;
 }
 
 .choiseOfRole p {

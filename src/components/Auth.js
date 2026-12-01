@@ -24,7 +24,7 @@ const Auth = () => {
             <p>
               <input type="text" placeholder="Введите эл. почту" id={styles.uppear}/>
             </p>
-            <p>
+            <p className={styles.offSet}>
               <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id={styles.uppear}/>
               <img class='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
             </p> 
