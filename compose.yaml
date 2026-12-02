@@ -1,0 +1,41 @@
+include:
+  - ../back-end/equipment_rental_marketplace/compose.yaml
+
+services:
+  frontend:
+    build: .
+    environment:
+      BACKEND_UPSTREAM: http://backend:8080
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend
+
+  backend:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /workspace
+    command: mvn -B spring-boot:run
+    restart: on-failure:3
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/equipment_rental
+      SPRING_DATASOURCE_USERNAME: app_user
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:?Set SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM:?Set SMTP_FROM}
+      FRONTEND_ORIGIN: http://localhost:5173
+      EMAIL_VERIFICATION_URL: http://localhost:5173/verify-email
+    volumes:
+      - ../back-end/equipment_rental_marketplace/pom.xml:/workspace/pom.xml:ro
+      - ../back-end/equipment_rental_marketplace/src:/workspace/src:ro
+      - maven-cache:/root/.m2
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      - db
+
+volumes:
+  maven-cache:

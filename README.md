@@ -1,70 +1,33 @@
-# Getting Started with Create React App
+# Бери на праздник
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React-приложение для аренды оборудования. Каталог открыт для гостей. Владельцы публикуют оборудование, а арендаторы выбирают даты и отправляют заявки.
 
-## Available Scripts
+## Локальная разработка
 
-In the project directory, you can run:
+```sh
+npm ci
+npm start
+```
 
-### `npm start`
+Для разработки нужен Node.js 22. Откройте `http://localhost:3000`. Сервер разработки перенаправляет запросы `/api` в Spring Boot на `http://localhost:18080`. Для другого сервера задайте `BACKEND_PROXY_TARGET` перед запуском. Если браузер должен обращаться к API напрямую, задайте `REACT_APP_API_URL` перед сборкой и настройте разрешённый origin и методы в API. Адрес API становится частью сборки, поэтому переменные `REACT_APP_*` подходят только для общедоступных значений.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Запуск в Docker Compose
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Для запуска требуются Docker Compose 2.20 или новее и соседний каталог `../back-end/equipment_rental_marketplace`. Перед запуском передайте `POSTGRES_PASSWORD`, `JWT_SECRET`, `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` и `SMTP_FROM` через окружение или локальный файл `.env`. `JWT_SECRET` должен содержать не менее 32 байт после декодирования Base64. Порт SMTP по умолчанию — 587. Для инициализации PostgreSQL Compose использует `POSTGRES_PASSWORD` из того же файла.
 
-### `npm test`
+```sh
+docker compose up --build
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Интерфейс доступен на `http://localhost:5173`. Nginx передаёт `/api` Spring Boot и обслуживает прямые ссылки React Router, включая ссылки подтверждения почты из писем.
 
-### `npm run build`
+## Проверки
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```sh
+npm run build
+npm run lint
+npm run typecheck
+npm test -- --watchAll=false
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Кабинеты используют `GET /api/orders/my` и `PATCH /api/orders/{id}/status` из задания. Эти маршруты отсутствуют в текущем Spring-контроллере. Для открытия спора интерфейс отправляет `{ status: 'DISPUTED', reason }`. Кабинеты показывают сообщение об ошибке, если сервер не поддерживает нужный маршрут.
