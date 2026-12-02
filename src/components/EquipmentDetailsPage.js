@@ -128,6 +128,8 @@ function EquipmentDetailsContent({ id }) {
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState(0);
+  const photos = equipment ? [equipment.imageUrl, ...(equipment.additionalPhotoUrls || [])].filter(Boolean) : [];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -162,10 +164,16 @@ function EquipmentDetailsContent({ id }) {
         ) : (
           <div className={styles.contentLayout}>
             <div className={styles.imageSection}>
-              {equipment.imageUrl && !imageFailed ? (
-                <img src={equipment.imageUrl} alt={equipment.title} className={styles.mainImage}
+              {photos[selectedPhoto] && !imageFailed ? (
+                <img src={photos[selectedPhoto]} alt={equipment.title} className={styles.mainImage}
                   onError={() => setImageFailed(true)} />
               ) : <ImagePlaceholder />}
+              {photos.length > 1 && <div role="group" aria-label="Фотографии оборудования" className={styles.thumbnails}>
+                {photos.map((url, index) => <button key={url} type="button" aria-label={`Фотография ${index + 1}`} aria-pressed={selectedPhoto === index}
+                  onClick={() => { setSelectedPhoto(index); setImageFailed(false); }}>
+                  <img src={url} alt="" width="64" height="64" className={styles.thumbnail} />
+                </button>)}
+              </div>}
             </div>
             <div className={styles.infoSection}>
               <span className={styles.categoryBadge}>{CATEGORY_LABELS[equipment.category] || equipment.category}</span>

@@ -22,9 +22,9 @@ Copy-Item .env.example .env # только если .env ещё нет
 docker compose up --build -d
 ```
 
-Интерфейс доступен на `http://localhost:5173`. Nginx передаёт `/api` и `/uploads/equipment/` Spring Boot и обслуживает прямые ссылки React Router, включая ссылки подтверждения почты из писем.
+Интерфейс доступен на `http://localhost:5173`. Nginx передаёт `/api` и `/uploads/equipment/` Spring Boot и обслуживает маршруты React Router. После регистрации введите код из письма, чтобы подтвердить адрес и войти.
 
-Backend доступен локально на `http://localhost:18080`, PostgreSQL — на `localhost:5432`. Данные PostgreSQL и фотографии сохраняются в именованных томах `pgdata` и `uploads`; не используйте `down -v`, если хотите их сохранить. При переносе существующей установки проверьте имя проекта Compose (`docker compose ls`) и используйте прежнее через `-p`, чтобы подключить прежние тома. Для разработки на порту 3000 задайте `FRONTEND_ORIGIN=http://localhost:3000` и `EMAIL_VERIFICATION_URL=http://localhost:3000/verify-email` для backend.
+Backend доступен локально на `http://localhost:18080`, PostgreSQL — на `localhost:5432`. Данные PostgreSQL и фотографии сохраняются в именованных томах `pgdata` и `uploads`; не используйте `down -v`, если хотите их сохранить. При переносе существующей установки проверьте имя проекта Compose (`docker compose ls`) и используйте прежнее через `-p`, чтобы подключить прежние тома. Для разработки на порту 3000 задайте `FRONTEND_ORIGIN=http://localhost:3000` для backend.
 
 ## Проверки
 

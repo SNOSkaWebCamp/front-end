@@ -63,8 +63,8 @@ export function AuthProvider({ children }) {
     setProfileAttempt((attempt) => attempt + 1);
   }
 
-  async function login(credentials) {
-    const { data } = await api.post('/api/auth/login', credentials, { skipAuth: true });
+  async function startSession(endpoint, credentials) {
+    const { data } = await api.post(endpoint, credentials, { skipAuth: true });
     setAuthToken(data.accessToken);
     try {
       const profile = await getProfile();
@@ -78,8 +78,16 @@ export function AuthProvider({ children }) {
     }
   }
 
+  function login(credentials) {
+    return startSession('/api/auth/login', credentials);
+  }
+
+  function verifyEmail(credentials) {
+    return startSession('/api/auth/verify-email', credentials);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, profileError, retryProfile }}>
+    <AuthContext.Provider value={{ user, loading, login, verifyEmail, logout, profileError, retryProfile }}>
       {children}
     </AuthContext.Provider>
   );

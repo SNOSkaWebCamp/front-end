@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api, { apiError } from '../api';
 import { CATEGORY_LABELS, ImagePlaceholder } from './productUtils';
 import styles from './CSS/AddEquipmentPage.module.css';
@@ -8,7 +8,29 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
 
 export default function AddEquipmentPage() {
+  const [params] = useSearchParams();
+  const editId = params.get('edit');
+  return <EquipmentForm key={editId || 'create'} editId={editId} />;
+}
+
+function EquipmentForm({ editId }) {
   const navigate = useNavigate();
+  const [loaded, setLoaded] = useState(!editId);
+  const [additionalPhotos, setAdditionalPhotos] = useState([]);
+  const [existingPhotos, setExistingPhotos] = useState([]);
+  useEffect(() => {
+    if (!editId) return;
+    const controller = new AbortController();
+    api.get('/api/equipment/my', { signal: controller.signal }).then(({ data }) => {
+      if (controller.signal.aborted) return;
+      const item = data.find(item => String(item.id) === editId);
+      if (!item) { setServerError('Оборудование не найдено.'); return; }
+      setValues({ title: item.title, description: item.description || '', pricePerDay: String(item.pricePerDay), category: item.category });
+      setExistingPhotos(item.additionalPhotoUrls || []);
+      setLoaded(true);
+    }).catch(error => { if (!controller.signal.aborted) setServerError(apiError(error, 'Не удалось загрузить оборудование.')); });
+    return () => controller.abort();
+  }, [editId]);
   const [values, setValues] = useState({ title: '', description: '', pricePerDay: '', category: '' });
   const [image, setImage] = useState(null);
   const [photoUrl, setPhotoUrl] = useState('');
@@ -43,7 +65,7 @@ export default function AddEquipmentPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || !loaded) return;
 
     const title = values.title.trim();
     const description = values.description.trim();
@@ -55,10 +77,12 @@ export default function AddEquipmentPage() {
     if (!description) fieldErrors.description = 'Добавьте описание.';
     if (!Number.isFinite(pricePerDay) || pricePerDay <= 0) fieldErrors.pricePerDay = 'Укажите цену больше нуля.';
     if (!category) fieldErrors.category = 'Выберите категорию.';
-    if (!image || image.size === 0) fieldErrors.image = 'Выберите файл фотографии.';
-    else if (!PHOTO_EXTENSIONS.test(image.name)) fieldErrors.image = 'Выберите файл JPG, PNG или WebP.';
-    else if (image.size > MAX_PHOTO_BYTES) fieldErrors.image = 'Фотография должна занимать не больше 5 МБ.';
+    if (!image && !editId) fieldErrors.image = 'Выберите файл фотографии.';
+    else if (image && !PHOTO_EXTENSIONS.test(image.name)) fieldErrors.image = 'Выберите файл JPG, PNG или WebP.';
+    else if (image && (image.size === 0 || image.size > MAX_PHOTO_BYTES)) fieldErrors.image = 'Фотография должна занимать не больше 5 МБ.';
 
+    if (existingPhotos.length + additionalPhotos.length > 5) fieldErrors.additionalPhotos = 'Можно добавить не больше пяти дополнительных фотографий.';
+    else if (additionalPhotos.some(file => !PHOTO_EXTENSIONS.test(file.name) || file.size === 0 || file.size > MAX_PHOTO_BYTES)) fieldErrors.additionalPhotos = 'Выберите JPG, PNG или WebP до 5 МБ каждый.';
     setErrors(fieldErrors);
     setServerError('');
     if (Object.keys(fieldErrors).length) {
@@ -73,11 +97,13 @@ export default function AddEquipmentPage() {
       body.append('description', description);
       body.append('pricePerDay', values.pricePerDay);
       body.append('category', category);
-      body.append('image', image);
-      await api.post('/api/equipment', body);
-      navigate('/my-equipment', { replace: true, state: { equipmentPublished: true } });
+      if (image) body.append('image', image);
+      additionalPhotos.forEach(file => body.append('additionalPhotos', file));
+      if (editId) await api.put(`/api/equipment/${encodeURIComponent(editId)}`, body);
+      else await api.post('/api/equipment', body);
+      navigate('/my-equipment', { replace: true, state: editId ? { equipmentUpdated: true } : { equipmentPublished: true } });
     } catch (error) {
-      setServerError(apiError(error, 'Не удалось опубликовать оборудование. Попробуйте ещё раз.'));
+      setServerError(apiError(error, editId ? 'Не удалось сохранить оборудование. Попробуйте ещё раз.' : 'Не удалось опубликовать оборудование. Попробуйте ещё раз.'));
       setIsSubmitting(false);
     }
   }
@@ -88,7 +114,7 @@ export default function AddEquipmentPage() {
     value: values[name],
     onChange: handleChange,
     required: true,
-    disabled: isSubmitting,
+    disabled: isSubmitting || !loaded,
     'aria-invalid': Boolean(errors[name]),
     'aria-describedby': errors[name] ? `equipment-error-${name}` : undefined,
   });
@@ -99,7 +125,7 @@ export default function AddEquipmentPage() {
   return (
     <main className={styles.pageWrapper}>
       <div className={styles.container}>
-        <h1 className={styles.title}>Добавить оборудование</h1>
+        <h1 className={styles.title}>{editId ? 'Редактировать оборудование' : 'Добавить оборудование'}</h1>
         <form className={styles.form} onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
           <div className={styles.fieldGroup}>
             <label htmlFor="equipment-title" className={styles.label}>Название</label>
@@ -131,7 +157,7 @@ export default function AddEquipmentPage() {
           <div className={styles.fieldGroup}>
             <label htmlFor="equipment-image" className={styles.label}>Фотография</label>
             <input id="equipment-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp"
-              onChange={handlePhotoChange} required disabled={isSubmitting} className={styles.input}
+              onChange={handlePhotoChange} required={!editId} disabled={isSubmitting || !loaded} className={styles.input}
               aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'equipment-error-image' : undefined} />
             {fieldError('image')}
             {photoUrl && (
@@ -143,12 +169,22 @@ export default function AddEquipmentPage() {
               </div>
             )}
           </div>
+          <div className={styles.fieldGroup}>
+            <label htmlFor="equipment-additionalPhotos" className={styles.label}>Дополнительные фотографии</label>
+            <p id="equipment-photos-help">До пяти фотографий, JPG, PNG или WebP до 5 МБ каждая. Уже добавлено: {existingPhotos.length}.</p>
+            <input id="equipment-additionalPhotos" name="additionalPhotos" type="file" multiple accept=".jpg,.jpeg,.png,.webp"
+              disabled={isSubmitting || !loaded} className={styles.input}
+              aria-invalid={Boolean(errors.additionalPhotos)} aria-describedby={errors.additionalPhotos ? 'equipment-photos-help equipment-error-additionalPhotos' : 'equipment-photos-help'}
+              onChange={event => { setAdditionalPhotos(Array.from(event.currentTarget.files || [])); setErrors(previous => ({ ...previous, additionalPhotos: '' })); }} />
+            {fieldError('additionalPhotos')}
+            {additionalPhotos.length > 0 && <ul>{additionalPhotos.map((file, index) => <li key={index}>{file.name}</li>)}</ul>}
+          </div>
           {serverError && <p className={styles.errorText} role="alert">{serverError}</p>}
           <div className={styles.footer}>
             <button type="button" className={styles.cancelButton} disabled={isSubmitting}
               onClick={() => navigate('/my-equipment')}>Отмена</button>
-            <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
-              {isSubmitting ? 'Публикация…' : 'Опубликовать'}
+            <button type="submit" className={styles.submitButton} disabled={isSubmitting || !loaded}>
+              {isSubmitting ? 'Сохранение…' : editId ? 'Сохранить' : 'Опубликовать'}
             </button>
           </div>
         </form>

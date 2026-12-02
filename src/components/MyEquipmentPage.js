@@ -29,6 +29,7 @@ export default function MyEquipmentPage() {
           <Link to="/add-equipment" className={styles.addButton}>Добавить оборудование</Link>
         </div>
 
+        {state?.equipmentUpdated && <p className={styles.success} role="status">Изменения сохранены.</p>}
         {state?.equipmentPublished && <p className={styles.success} role="status">Оборудование опубликовано.</p>}
         {result?.attempt !== attempt ? <p className={styles.center} role="status">Загрузка оборудования…</p> : result.error ? (
           <div className={styles.emptyState}>
@@ -37,7 +38,7 @@ export default function MyEquipmentPage() {
           </div>
         ) : result.items.length ? (
           <div className={styles.grid}>
-            {result.items.map(item => <ProductCard key={item.id} product={item} />)}
+            {result.items.map(item => <div key={item.id}><ProductCard product={item} /><Link to={`/add-equipment?edit=${item.id}`}>Редактировать</Link></div>)}
           </div>
         ) : (
           <div className={styles.emptyState}>

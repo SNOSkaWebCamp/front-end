@@ -4,7 +4,7 @@ import ProtectedRoute from './auth/ProtectedRoute';
 import AddEquipmentPage from './components/AddEquipmentPage';
 import Auth from './components/Auth';
 import CatalogPage from './components/CatalogPage';
-import { CheckEmail, VerifyEmail } from './components/EmailVerification';
+import { VerifyEmail } from './components/EmailVerification';
 import EquipmentDetailsPage from './components/EquipmentDetailsPage';
 import MyEquipmentPage from './components/MyEquipmentPage';
 import OrdersPage from './components/OrdersPage';
@@ -23,7 +23,7 @@ function App() {
           <Route path="/auth" element={<Navigate to="/login" replace />} />
           <Route path="/register" element={<Reg />} />
           <Route path="/reg" element={<Navigate to="/register" replace />} />
-          <Route path="/check-email" element={<CheckEmail />} />
+          <Route path="/check-email" element={<VerifyEmail />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/equipment/:id" element={<EquipmentDetailsPage />} />
           <Route element={<ProtectedRoute role="OWNER" />}>

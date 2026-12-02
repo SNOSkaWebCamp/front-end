@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import hol from '../icons/holiday.png';
 import styles from './CSS/UppearBar.module.css';
 
 export default function UppearBar() {
@@ -34,7 +33,7 @@ export default function UppearBar() {
       <nav className={styles.inner} aria-label="Основная навигация">
         <div className={styles.pair}>
           <Link className={styles.holiday} to="/" aria-label="Бери на праздник — главная">
-            <img className={styles.holImg} src={hol} alt="" />
+            <img className={styles.holImg} src={`${process.env.PUBLIC_URL || ''}/holiday.png`} alt="" />
             <span>БЕРИ НА<br />ПРАЗДНИК</span>
           </Link>
           <Link className={styles.catalogue} to="/catalog">Каталог</Link>

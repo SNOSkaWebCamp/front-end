@@ -1,6 +1,7 @@
 declare const process: {
   env: {
     REACT_APP_API_URL?: string;
+    PUBLIC_URL?: string;
   };
 };
 

@@ -136,6 +136,21 @@
   cursor: wait;
 }
 
+.secondary {
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .card .error {
   margin-top: 0;
   color: #a92329;
