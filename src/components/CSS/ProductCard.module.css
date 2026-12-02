@@ -1,0 +1,136 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  height: 100%; /* Растягивает карточку на всю высоту грид-ячейки */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #e2e8f0;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Контейнер картинки — фиксированная пропорция */
+.imageWrapper {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* Делает блок квадратным */
+  background-color: #f1f5f9;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Картинка заполняет блок, не искажаясь */
+  display: block;
+}
+
+/* Контентная часть */
+.content {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  flex-grow: 1; /* Занимает оставшееся место, выталкивая кнопку вниз */
+}
+
+.category {
+  align-self: flex-start;
+  background-color: #eff6ff;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+  margin: 0 0 16px 0;
+  
+  /* Ограничение длинных названий (максимум 2 строки) */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Блок с ценой и кнопкой */
+.bottomBlock {
+  margin-top: auto; /* Прижимает блок к низу карточки */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.price {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.currency {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.perDay {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.button {
+  width: 100%;
+  padding: 12px;
+  background-color: #1b74f8;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none; /* На случай, если это <a> */
+  transition: background-color 0.2s ease;
+}
+
+.button:hover {
+  background-color: #1d4ed8;
+}
+
+.button:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Адаптив для мобильных */
+@media (max-width: 480px) {
+  .content {
+    padding: 12px;
+  }
+  .title {
+    font-size: 16px;
+  }
+  .price {
+    font-size: 20px;
+  }
+}
