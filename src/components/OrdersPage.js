@@ -39,31 +39,7 @@ async function loadOrders(signal) {
     throw new Error('Некорректный ответ списка заявок');
   }
 
-  const equipmentIds = new Set(data
-    .filter((order) => order.equipmentId && (!(order.equipment?.imageUrl || order.equipmentImageUrl)
-      || !(order.equipment?.owner || order.owner || order.ownerName)))
-    .map((order) => order.equipmentId));
-  const equipmentPairs = await Promise.all([...equipmentIds].map(async (id) => {
-    try {
-      const { data: equipment } = await api.get(`/api/equipment/${encodeURIComponent(id)}`, { signal, skipAuth: true });
-      return { id, equipment };
-    } catch (error) {
-      if (signal.aborted) throw error;
-      return { id, equipment: null };
-    }
-  }));
-  const equipmentById = new Map(equipmentPairs.map(({ id, equipment }) => [id, equipment]));
-
-  return data.map((order) => {
-    const equipment = equipmentById.get(order.equipmentId);
-    return {
-      ...order,
-      equipmentTitle: order.equipmentTitle || order.equipment?.title || equipment?.title || 'Оборудование',
-      equipmentImageUrl: order.equipmentImageUrl || order.equipment?.imageUrl || equipment?.imageUrl,
-      ownerName: order.ownerName || order.owner?.name || order.equipment?.owner?.name || equipment?.owner?.name,
-      renterName: order.renterName || order.renter?.name,
-    };
-  });
+  return data;
 }
 
 function OrderPhoto({ url }) {
@@ -79,23 +55,25 @@ function OrderPhoto({ url }) {
 
 function OrderCard({ order, incoming, busy, pending, error, onAction, onDispute }) {
   const actions = incoming ? (ownerActions[order.status] || []) : [];
-  const partyName = incoming ? order.renterName : order.ownerName;
+  const { equipment, counterparty } = order;
+  const title = equipment?.title || 'Оборудование';
   const party = incoming ? 'Арендатор' : 'Владелец';
   return (
     <article className={styles.order}>
-      <OrderPhoto url={order.equipmentImageUrl} key={order.equipmentImageUrl} />
+      <OrderPhoto url={equipment?.imageUrl} key={equipment?.imageUrl} />
       <div className={styles.orderInfo}>
         <h2>
-          {order.equipmentId
-            ? <Link to={`/equipment/${encodeURIComponent(order.equipmentId)}`}>{order.equipmentTitle}</Link>
-            : order.equipmentTitle}
+          {equipment?.id
+            ? <Link to={`/equipment/${encodeURIComponent(equipment.id)}`}>{title}</Link>
+            : title}
         </h2>
-        <p>{party}: {partyName || 'имя не указано'}</p>
+        <p>{party}: {counterparty?.name || 'имя не указано'}</p>
         <p>Период аренды: {formatDate(order.startDate)} — {formatDate(order.endDate)}</p>
         <p className={styles.price}>{currency.format(order.totalPrice)}</p>
         {order.status === 'AWAITING_DEPOSIT' && (
           <p>Аренда начнётся после того, как владелец подтвердит получение залога.</p>
         )}
+        {order.status === 'DISPUTED' && order.reason && <p>Причина спора: {order.reason}</p>}
         {error && <p className={styles.error} role="alert">{error}</p>}
       </div>
       <div className={styles.side}>
@@ -147,7 +125,7 @@ function DisputeDialog({ onCancel, onSubmit, busy, error }) {
       <form onSubmit={submit} noValidate>
         <h2 id="dispute-title">Открыть спор</h2>
         <label htmlFor="dispute-reason">Причина спора</label>
-        <textarea id="dispute-reason" value={reason} rows={4} disabled={busy} required
+        <textarea id="dispute-reason" value={reason} rows={4} maxLength={2000} disabled={busy} required
           aria-invalid={invalid} aria-describedby={invalid ? 'dispute-error' : undefined}
           onChange={(event) => {
             setReason(event.target.value);

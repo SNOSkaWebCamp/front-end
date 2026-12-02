@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import api, { apiError } from '../api';
+import PasswordField from './PasswordField';
+import { passwordError } from './passwordValidation';
 import styles from './CSS/Auth.module.css';
 
 export function CheckEmail() {
@@ -52,53 +54,65 @@ export function CheckEmail() {
 
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
-  const pendingRequest = useRef(null);
-  const [result, setResult] = useState(null);
+  const { hash } = useLocation();
+  const token = new URLSearchParams(hash.slice(1)).get('token') || searchParams.get('token');
+  return <VerifyEmailForm key={token} token={token} />;
+}
 
-  useEffect(() => {
-    if (!token) return;
-    if (pendingRequest.current?.token !== token) {
-      pendingRequest.current = {
-        token,
-        promise: api.get('/api/auth/verify-email', { params: { token }, skipAuth: true })
-          .then(() => ({ token, error: '' }))
-          .catch((error) => ({
-            token,
-            error: error.response?.status === 400
-              ? 'Ссылка недействительна или срок её действия истёк.'
-              : apiError(error, 'Не удалось подтвердить адрес. Попробуйте открыть ссылку ещё раз.')
-          })),
-      };
+function VerifyEmailForm({ token }) {
+  const [verified, setVerified] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!token || submitting) return;
+    const form = new FormData(event.currentTarget);
+    const password = String(form.get('password') ?? '');
+    if (password !== form.get('confirmPassword')) {
+      setError('Пароли не совпадают.');
+      return;
     }
-    let active = true;
-    pendingRequest.current.promise.then((response) => {
-      if (active) setResult(response);
-    });
-    return () => { active = false; };
-  }, [token]);
-
-  const checking = token && result?.token !== token;
-  const error = token ? result?.error : 'Ссылка для подтверждения неполная.';
+    const validationError = passwordError(password);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    setSubmitting(true);
+    setError('');
+    try {
+      await api.post('/api/auth/verify-email', { token, password }, { skipAuth: true });
+      setVerified(true);
+    } catch (requestError) {
+      setError(apiError(requestError, 'Не удалось подтвердить адрес. Попробуйте ещё раз.'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <main className={styles.page}>
       <section className={styles.card}>
         <h1>Подтверждение почты</h1>
-        {checking ? (
-          <p role="status">Проверяем ссылку…</p>
-        ) : error ? (
-          <>
-            <p className={styles.error} role="alert">{error}</p>
-            <p><Link to="/check-email">Запросить новое письмо</Link></p>
-            <p><Link to="/login">Перейти ко входу</Link></p>
-          </>
-        ) : (
+        {verified ? (
           <>
             <p role="status">Адрес подтверждён. Теперь можно войти в аккаунт.</p>
             <p><Link to="/login">Войти</Link></p>
           </>
-        )}
+        ) : !token ? (
+          <p className={styles.error} role="alert">Ссылка для подтверждения неполная.</p>
+        ) : <form className={styles.form} onSubmit={handleSubmit}>
+          <PasswordField name="password" autoComplete="new-password" minLength={8} disabled={submitting}>
+            Пароль для входа
+          </PasswordField>
+          <small>От 8 символов. Добавьте заглавную и строчную буквы, цифру и спецсимвол.</small>
+          <PasswordField name="confirmPassword" autoComplete="new-password" disabled={submitting}>
+            Повторите пароль
+          </PasswordField>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <button className={styles.primary} disabled={submitting}>{submitting ? 'Подтверждаем…' : 'Подтвердить почту'}</button>
+        </form>}
+        {!verified && <p><Link to="/check-email">Запросить новое письмо</Link></p>}
       </section>
     </main>
   );

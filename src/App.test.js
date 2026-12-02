@@ -16,11 +16,8 @@ jest.mock('./api', () => ({
 
 const pendingOrder = {
   id: 'order-1',
-  equipmentId: 'equipment-1',
-  equipmentTitle: 'Проектор',
-  equipmentImageUrl: 'https://example.com/example.png',
-  ownerName: 'Ирина',
-  renterName: 'Виктор',
+  equipment: { id: 'equipment-1', title: 'Проектор', imageUrl: '/uploads/equipment/photo.png' },
+  counterparty: { id: 4, name: 'Виктор' },
   startDate: '2026-12-04',
   endDate: '2026-12-06',
   status: 'PENDING',
@@ -78,9 +75,11 @@ test('approves an incoming order and reloads the updated status', async () => {
     : { data: [order] }));
   api.patch.mockImplementation((_url, { status }) => {
     order = { ...order, status };
-    return Promise.resolve({ data: order });
+    return Promise.resolve({ status: 204 });
   });
 
+  expect(await screen.findByRole('link', { name: 'Проектор' })).toHaveAttribute('href', '/equipment/equipment-1');
+  expect(screen.getByText('Арендатор: Виктор')).toBeInTheDocument();
   fireEvent.click(await screen.findByRole('button', { name: 'Одобрить' }));
   await waitFor(() => expect(api.patch).toHaveBeenCalledWith(
     '/api/orders/order-1/status', { status: 'AWAITING_DEPOSIT' }, expect.anything()
@@ -118,16 +117,17 @@ test('requires a reason and sends it when a renter opens a dispute', async () =>
     value() { this.open = true; },
   });
   try {
-    let order = { ...pendingOrder, status: 'IN_RENT' };
+    let order = { ...pendingOrder, counterparty: { id: 2, name: 'Ирина' }, status: 'IN_RENT' };
     openPage('/my-orders', 'renter');
     api.get.mockImplementation((url) => Promise.resolve(url === '/api/auth/me'
       ? { data: { id: 4, name: 'Виктор', role: 'renter' } }
       : { data: [order] }));
-    api.patch.mockImplementation((_url, { status }) => {
-      order = { ...order, status };
-      return Promise.resolve({ data: order });
+    api.patch.mockImplementation((_url, { status, reason }) => {
+      order = { ...order, status, reason };
+      return Promise.resolve({ status: 204 });
     });
 
+    expect(await screen.findByText('Владелец: Ирина')).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: 'Открыть спор' }));
     fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Опишите причину спора');
@@ -139,6 +139,7 @@ test('requires a reason and sends it when a renter opens a dispute', async () =>
     expect(api.patch).toHaveBeenCalledWith(
       '/api/orders/order-1/status', { status: 'DISPUTED', reason: 'Комплект неполный' }, expect.anything()
     );
+    expect(await screen.findByText('Причина спора: Комплект неполный')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Открыть спор' })).not.toBeInTheDocument();
   } finally {
     if (descriptor) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', descriptor);
@@ -178,14 +179,23 @@ test('publishes equipment and opens the owner list after API success', async () 
   fireEvent.change(screen.getByLabelText('Описание'), { target: { value: 'С пультом' } });
   fireEvent.change(screen.getByLabelText('Цена за сутки, ₽'), { target: { value: '1500' } });
   fireEvent.change(screen.getByLabelText('Категория'), { target: { value: 'PHOTO_VIDEO' } });
-  fireEvent.change(screen.getByLabelText('Ссылка на фотографию'), { target: { value: 'https://example.com/photo.png' } });
+  Object.defineProperties(URL, {
+    createObjectURL: { configurable: true, value: jest.fn(() => 'blob:photo') },
+    revokeObjectURL: { configurable: true, value: jest.fn() },
+  });
+  const image = new File(['image'], 'photo.png', { type: 'image/png' });
+  fireEvent.change(screen.getByLabelText('Фотография'), { target: { files: [image] } });
   fireEvent.click(screen.getByRole('button', { name: 'Опубликовать' }));
   expect(await screen.findByText('Оборудование опубликовано.')).toBeInTheDocument();
   expect(window.location.pathname).toBe('/my-equipment');
-  expect(api.post).toHaveBeenCalledWith('/api/equipment', {
-    title: 'Проектор', description: 'С пультом', pricePerDay: 1500,
-    category: 'PHOTO_VIDEO', imageUrl: 'https://example.com/photo.png',
+  const [path, body] = api.post.mock.calls[0];
+  expect(path).toBe('/api/equipment');
+  expect(body).toBeInstanceOf(FormData);
+  expect(Object.fromEntries(body.entries())).toEqual({
+    title: 'Проектор', description: 'С пультом', pricePerDay: '1500',
+    category: 'PHOTO_VIDEO', image,
   });
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo');
 });
 
 test('refreshes available dates when the booking API reports a conflict', async () => {

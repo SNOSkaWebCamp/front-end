@@ -1,33 +1,44 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { apiError } from '../api';
 import { CATEGORY_LABELS, ImagePlaceholder } from './productUtils';
 import styles from './CSS/AddEquipmentPage.module.css';
 
-function isPhotoUrl(value) {
-  try {
-    const url = new URL(value);
-    return /^https?:\/\//i.test(value) && Boolean(url.hostname);
-  } catch {
-    return false;
-  }
-}
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
 
 export default function AddEquipmentPage() {
   const navigate = useNavigate();
-  const [values, setValues] = useState({ title: '', description: '', pricePerDay: '', category: '', imageUrl: '' });
-  const [errors, setErrors] = useState({});
+  const [values, setValues] = useState({ title: '', description: '', pricePerDay: '', category: '' });
+  const [image, setImage] = useState(null);
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [errors, setErrors] = useState(/** @type {Record<string, string>} */ ({}));
   const [failedUrl, setFailedUrl] = useState('');
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const photoUrl = values.imageUrl.trim();
-  const showPreview = isPhotoUrl(photoUrl);
+
+  useEffect(() => {
+    if (!image || image.size > MAX_PHOTO_BYTES || !PHOTO_EXTENSIONS.test(image.name)) {
+      setPhotoUrl('');
+      return;
+    }
+
+    const url = URL.createObjectURL(image);
+    setPhotoUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
 
   function handleChange({ target: { name, value } }) {
     setValues(previous => ({ ...previous, [name]: value }));
     setErrors(previous => ({ ...previous, [name]: '' }));
     setServerError('');
-    if (name === 'imageUrl') setFailedUrl('');
+  }
+
+  function handlePhotoChange(event) {
+    setImage(event.currentTarget.files?.[0] ?? null);
+    setErrors(previous => ({ ...previous, image: '' }));
+    setServerError('');
+    setFailedUrl('');
   }
 
   async function handleSubmit(event) {
@@ -38,13 +49,15 @@ export default function AddEquipmentPage() {
     const description = values.description.trim();
     const pricePerDay = Number(values.pricePerDay);
     const { category } = values;
+    /** @type {Record<string, string>} */
     const fieldErrors = {};
     if (!title) fieldErrors.title = 'Введите название.';
     if (!description) fieldErrors.description = 'Добавьте описание.';
     if (!Number.isFinite(pricePerDay) || pricePerDay <= 0) fieldErrors.pricePerDay = 'Укажите цену больше нуля.';
     if (!category) fieldErrors.category = 'Выберите категорию.';
-    if (!photoUrl) fieldErrors.imageUrl = 'Добавьте ссылку на фотографию.';
-    else if (!showPreview) fieldErrors.imageUrl = 'Укажите ссылку с http:// или https://.';
+    if (!image || image.size === 0) fieldErrors.image = 'Выберите файл фотографии.';
+    else if (!PHOTO_EXTENSIONS.test(image.name)) fieldErrors.image = 'Выберите файл JPG, PNG или WebP.';
+    else if (image.size > MAX_PHOTO_BYTES) fieldErrors.image = 'Фотография должна занимать не больше 5 МБ.';
 
     setErrors(fieldErrors);
     setServerError('');
@@ -55,7 +68,13 @@ export default function AddEquipmentPage() {
 
     setIsSubmitting(true);
     try {
-      await api.post('/api/equipment', { title, description, pricePerDay, category, imageUrl: photoUrl });
+      const body = new FormData();
+      body.append('title', title);
+      body.append('description', description);
+      body.append('pricePerDay', values.pricePerDay);
+      body.append('category', category);
+      body.append('image', image);
+      await api.post('/api/equipment', body);
       navigate('/my-equipment', { replace: true, state: { equipmentPublished: true } });
     } catch (error) {
       setServerError(apiError(error, 'Не удалось опубликовать оборудование. Попробуйте ещё раз.'));
@@ -110,10 +129,12 @@ export default function AddEquipmentPage() {
             </div>
           </div>
           <div className={styles.fieldGroup}>
-            <label htmlFor="equipment-imageUrl" className={styles.label}>Ссылка на фотографию</label>
-            <input {...fieldProps('imageUrl')} type="url" maxLength={255} className={styles.input} placeholder="https://…" />
-            {fieldError('imageUrl')}
-            {showPreview && (
+            <label htmlFor="equipment-image" className={styles.label}>Фотография</label>
+            <input id="equipment-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp"
+              onChange={handlePhotoChange} required disabled={isSubmitting} className={styles.input}
+              aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? 'equipment-error-image' : undefined} />
+            {fieldError('image')}
+            {photoUrl && (
               <div className={styles.previewContainer}>
                 {failedUrl === photoUrl ? <ImagePlaceholder /> : (
                   <img key={photoUrl} src={photoUrl} alt="Предпросмотр фотографии оборудования" className={styles.previewImage}
