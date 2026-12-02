@@ -211,10 +211,37 @@ function RegFin(data) {
   };
 
   console.log(userData)
+
+  Request(userData);
 }
 
-async function Request() {
+async function Request(userData) {
+  try {
+    const response = await fetch(
+      'http://localhost:18080/api/auth/register',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(userData)
+      }
+    );
 
+    if (response.status === 201) {
+      alert('Регистрация прошла успешно! Проверьте почту.');
+    } else if (response.status === 409) {
+      alert('Такой пользователь уже существует!');
+    } else if (response.status === 400) {
+      alert('Сервер отклонил введённые данные.');
+    } else {
+      alert(`Ошибка регистрации: ${response.status}`);
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert('Не удалось подключиться к серверу!');
+  }
 }
 
 const Reg = () => {
@@ -227,6 +254,7 @@ const Reg = () => {
 
     return (
       <>
+        <UppearBar/>
         <div className={styles.reg}>
           <div className={styles.sign}>
             <h3>Регистрация</h3>
@@ -254,7 +282,7 @@ const Reg = () => {
                 <span>Я ищу оборудование</span>
               </div>
               <div>
-                <input type="radio" name="role" value="seller" id={styles.lower}/>
+                <input type="radio" name="role" value="seller" checked='False' id={styles.lower}/>
                 <span>Я сдаю оборудование</span>
               </div>
             </div>  
