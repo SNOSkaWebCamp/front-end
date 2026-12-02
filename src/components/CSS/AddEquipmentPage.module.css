@@ -1,9 +1,7 @@
 /* Общий фон страницы */
 .pageWrapper {
-  background-color: #f8fafc;
-  min-height: 100vh;
+  background-color: #f3f6fb;
   padding: 40px 20px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   display: flex;
   justify-content: center;
 }
@@ -20,21 +18,11 @@
   height: fit-content;
 }
 
-.header {
-  margin-bottom: 32px;
-}
-
 .title {
   font-size: 28px;
   font-weight: 800;
   color: #1e293b;
-  margin: 0 0 8px 0;
-}
-
-.subtitle {
-  font-size: 15px;
-  color: #64748b;
-  margin: 0;
+  margin: 0 0 24px;
 }
 
 /* Форма */
@@ -78,94 +66,24 @@
   min-height: 100px;
 }
 
-/* Блок с ценой */
-.priceWrapper {
-  position: relative;
-}
-
-.priceWrapper .input {
-  padding-right: 40px;
-}
-
-.currency {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #64748b;
-  font-weight: 600;
-  font-size: 15px;
-}
-
 /* Сетка для цены и категории */
 .row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-}
-
-/* Drag & Drop зона */
-.dropzone {
-  border: 2px dashed #cbd5e1;
-  border-radius: 12px;
-  background: #f8fafc;
-  padding: 32px 20px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-
-.dropzone:hover, .dropzone.dragging {
-  background: #eff6ff;
-  border-color: #1b74f8;
-}
-
-.dropzone.hasError {
-  border-color: #ef4444;
-  background: #fef2f2;
-}
-
-.uploadIcon {
-  width: 32px;
-  height: 32px;
-  color: #1b74f8;
-}
-
-.dropzoneText {
-  font-size: 14px;
-  color: #475569;
-  margin: 0;
-}
-
-.browseButton {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #1b74f8;
-  pointer-events: none; /* Клик ловит весь dropzone */
-}
-
-.fileInput {
-  display: none;
 }
 
 /* Предпросмотр */
 .previewContainer {
-  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
   max-width: 300px;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #e2e8f0;
+  background: #f1f5f9;
 }
 
 .previewImage {
@@ -174,32 +92,8 @@
   object-fit: cover;
 }
 
-.removeButton {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: none;
-  color: #ef4444;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.removeButton:hover {
-  background: #ffffff;
-  transform: scale(1.05);
-}
-
 .errorText {
-  color: #ef4444;
+  color: #b91c1c;
   font-size: 13px;
   margin: 4px 0 0 0;
 }
@@ -265,4 +159,10 @@
   .cancelButton, .submitButton {
     width: 100%;
   }
+}
+
+[aria-invalid="true"].input,
+[aria-invalid="true"].textarea,
+[aria-invalid="true"].select {
+  border-color: #b91c1c;
 }

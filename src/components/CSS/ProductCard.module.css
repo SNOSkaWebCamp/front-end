@@ -1,136 +1,97 @@
 .card {
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  height: 100%; /* Растягивает карточку на всю высоту грид-ячейки */
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+  min-width: 0;
+  padding: 12px;
   border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-}
-
-/* Контейнер картинки — фиксированная пропорция */
 .imageWrapper {
-  width: 100%;
-  aspect-ratio: 1 / 1; /* Делает блок квадратным */
-  background-color: #f1f5f9;
-  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 10px;
+  background: #f1f5f9;
 }
 
 .image {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Картинка заполняет блок, не искажаясь */
-  display: block;
+  object-fit: cover;
 }
 
-/* Контентная часть */
 .content {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  padding: 16px;
-  flex-grow: 1; /* Занимает оставшееся место, выталкивая кнопку вниз */
-}
-
-.category {
-  align-self: flex-start;
-  background-color: #eff6ff;
-  color: #2563eb;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 12px;
-  margin-bottom: 12px;
+  padding: 14px 2px 2px;
 }
 
 .title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #1e293b;
-  line-height: 1.3;
-  margin: 0 0 16px 0;
-  
-  /* Ограничение длинных названий (максимум 2 строки) */
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-/* Блок с ценой и кнопкой */
+.category {
+  margin-bottom: 14px;
+  color: #475569;
+  font-size: 13px;
+}
+
 .bottomBlock {
-  margin-top: auto; /* Прижимает блок к низу карточки */
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  margin-top: auto;
 }
 
 .priceRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
 }
 
 .price {
+  color: #1e293b;
   font-size: 22px;
-  font-weight: 800;
-  color: #1e293b;
-}
-
-.currency {
-  font-size: 18px;
-  font-weight: 800;
-  color: #1e293b;
+  font-weight: 700;
 }
 
 .perDay {
-  font-size: 14px;
   color: #64748b;
+  font-size: 14px;
 }
 
 .button {
-  width: 100%;
-  padding: 12px;
-  background-color: #1b74f8;
-  color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  font-size: 16px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #1b6ee8;
+  color: #fff;
+  font-size: 15px;
   font-weight: 600;
-  cursor: pointer;
   text-align: center;
-  text-decoration: none; /* На случай, если это <a> */
-  transition: background-color 0.2s ease;
+  text-decoration: none;
 }
 
 .button:hover {
-  background-color: #1d4ed8;
+  background: #1d4ed8;
 }
 
 .button:focus-visible {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
-}
-
-/* Адаптив для мобильных */
-@media (max-width: 480px) {
-  .content {
-    padding: 12px;
-  }
-  .title {
-    font-size: 16px;
-  }
-  .price {
-    font-size: 20px;
-  }
 }

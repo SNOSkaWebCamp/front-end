@@ -1,55 +1,34 @@
-import React from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './CSS/ProductCard.module.css';
 import { CATEGORY_LABELS, ImagePlaceholder } from './productUtils';
 
-// Форматирование цены: 1000 -> 1 000
-const formatPrice = (price) => {
-  return new Intl.NumberFormat('ru-RU').format(price);
-};
+const priceFormat = new Intl.NumberFormat('ru-RU');
 
-const ProductCard = ({ product }) => {
-  // Деструктурируем данные (подставь реальные поля из своей БД/API)
-  const { id, name, category, pricePerDay, imageUrl } = product;
-
-  // Получаем красивое название категории по коду
-  const categoryName = CATEGORY_LABELS[category] || category;
+export default function ProductCard({ product }) {
+  const { id, title = product.name, category, pricePerDay, imageUrl } = product;
+  const [failedUrl, setFailedUrl] = useState(null);
 
   return (
-    <div className={styles.card}>
-      {/* Изображение или заглушка */}
+    <article className={styles.card}>
       <div className={styles.imageWrapper}>
-        {imageUrl ? (
-          <img src={imageUrl} alt={name} className={styles.image} loading="lazy" />
-        ) : (
-          <ImagePlaceholder />
-        )}
+        {imageUrl && failedUrl !== imageUrl
+          ? <img src={imageUrl} alt={title} className={styles.image} loading="lazy" onError={() => setFailedUrl(imageUrl)} />
+          : <ImagePlaceholder />}
       </div>
-
-      {/* Контент */}
       <div className={styles.content}>
-        <span className={styles.category}>{categoryName}</span>
-        
-        <h3 className={styles.title} title={name}>
-          {name}
-        </h3>
-
-        {/* Цена и кнопка прижаты к низу */}
+        <h2 className={styles.title} title={title}>{title}</h2>
+        <span className={styles.category}>{CATEGORY_LABELS[category] || category}</span>
         <div className={styles.bottomBlock}>
           <div className={styles.priceRow}>
-            <span className={styles.price}>{formatPrice(pricePerDay)}</span>
-            <span className={styles.currency}>₽</span>
+            <span className={styles.price}>{priceFormat.format(pricePerDay)} ₽</span>
             <span className={styles.perDay}>/ сутки</span>
           </div>
-
-          {/* Кнопка сделана как Link для перехода к детальной странице */}
-          <Link to={`/product/${id}`} className={styles.button}>
+          <Link to={`/equipment/${id}`} className={styles.button} aria-label={`Подробнее: ${title}`}>
             Подробнее
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
-};
-
-export default ProductCard;
+}

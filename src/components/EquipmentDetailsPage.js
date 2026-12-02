@@ -1,155 +1,202 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import styles from './EquipmentDetailsPage.module.css';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import api, { apiError } from '../api';
+import { useAuth } from '../auth/AuthContext';
+import BookingCalendar from './BookingCalendar';
+import { overlapsBooking, rentalDays, todayDate } from './bookingDates';
+import { CATEGORY_LABELS, ImagePlaceholder } from './productUtils';
+import styles from './CSS/EquipmentDetailsPage.module.css';
 
-const CATEGORY_LABELS = {
-  LIGHTING: 'Световое оборудование',
-  SOUND: 'Звуковое оборудование',
-  PHOTO_VIDEO: 'Фото- и видеотехника',
-  SPECIAL_EFFECTS: 'Оборудование для спецэффектов',
-  POWER: 'Электропитание',
-  STAGE_PROJECTION: 'Сценическое и проекционное оборудование',
-  EVENT_FURNITURE: 'Мебель и оборудование для мероприятий',
-  OTHER: 'Другое',
-};
+const EMPTY_DATES = { startDate: '', endDate: '' };
+const priceFormat = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 });
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeZone: 'UTC' });
 
-const EquipmentDetailsPage = () => {
-  const { id } = useParams();
+function EquipmentBooking({ equipment }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
-
-  const [equipment, setEquipment] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [unavailable, setUnavailable] = useState(null);
+  const [availabilityError, setAvailabilityError] = useState('');
+  const [availabilityVersion, setAvailabilityVersion] = useState(0);
+  const [dates, setDates] = useState(EMPTY_DATES);
+  const [bookingError, setBookingError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const pendingOrder = useRef(null);
+  const ownEquipment = user?.id != null && user.id === equipment.owner?.id;
+  const canBook = user?.role === 'RENTER' && !ownEquipment;
+  const { startDate, endDate } = dates;
+  const days = endDate ? rentalDays(startDate, endDate) : 0;
+  const validPeriod = unavailable && startDate >= todayDate() && days > 0 &&
+    !overlapsBooking(startDate, endDate, unavailable);
 
   useEffect(() => {
-    const fetchEquipmentDetails = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const token = localStorage.getItem('token');
-        const response = await fetch(`http://localhost:18080/api/equipment/${id}`, {
-          headers: {
-            ...(token && { 'Authorization': `Bearer ${token}` })
-          }
-        });
-
-        if (!response.ok) {
-          if (response.status === 404) throw new Error('Оборудование не найдено');
-          throw new Error('Ошибка при загрузке данных');
+    const controller = new AbortController();
+    api.get(`/api/equipment/${equipment.id}/availability`, { signal: controller.signal, skipAuth: true })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setUnavailable(data);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setAvailabilityError(apiError(error, 'Не удалось загрузить доступные даты.'));
         }
+      });
+    return () => controller.abort();
+  }, [equipment.id, availabilityVersion]);
 
-        const data = await response.json();
-        setEquipment(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setIsLoading(false);
+  useEffect(() => () => pendingOrder.current?.abort(), []);
+
+  function reloadAvailability() {
+    setUnavailable(null);
+    setAvailabilityError('');
+    setAvailabilityVersion((version) => version + 1);
+  }
+
+  async function book() {
+    if (loading || !canBook || !validPeriod || pendingOrder.current) return;
+
+    const controller = new AbortController();
+    pendingOrder.current = controller;
+    setSubmitting(true);
+    setBookingError('');
+    try {
+      await api.post('/api/orders', { equipmentId: equipment.id, startDate, endDate }, { signal: controller.signal });
+      if (!controller.signal.aborted) {
+        navigate('/my-orders', { state: { notice: 'Заявка отправлена' } });
       }
-    };
-
-    fetchEquipmentDetails();
-  }, [id]);
-
-  const formatPrice = (price) => new Intl.NumberFormat('ru-RU').format(price);
-
-  if (isLoading) return <div className={styles.centerMessage}>Загрузка...</div>;
-  if (error) return <div className={styles.centerMessage} style={{ color: '#ef4444' }}>{error}</div>;
-  if (!equipment) return null;
-
-  // Проверка: является ли текущий пользователь владельцем
-  // Предполагаем, что в localStorage хранится ID пользователя или объект user
-  const currentUserId = JSON.parse(localStorage.getItem('userId') || 'null'); 
-  // В зависимости от структуры ответа бэкенда, ID владельца может лежать в equipment.ownerId или equipment.owner.id
-  const isOwner = currentUserId && (equipment.ownerId === currentUserId || equipment.owner?.id === currentUserId);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (error.response?.status === 409) {
+        setBookingError('Выбранные даты уже заняты. Выберите другой период.');
+        setDates(EMPTY_DATES);
+        reloadAvailability();
+      } else {
+        setBookingError(apiError(error, 'Не удалось отправить заявку. Попробуйте ещё раз.'));
+      }
+    } finally {
+      pendingOrder.current = null;
+      if (!controller.signal.aborted) setSubmitting(false);
+    }
+  }
 
   return (
-    <div className={styles.pageWrapper}>
-      <div className={styles.container}>
-        
-        <button className={styles.backButton} onClick={() => navigate(-1)}>
-          ← Назад
+    <div className={styles.actionBlock}>
+      <BookingCalendar
+        unavailable={unavailable ?? []}
+        dates={dates}
+        disabled={!unavailable || submitting}
+        onChange={(nextDates) => {
+          setDates(nextDates);
+          setBookingError('');
+        }}
+      />
+      {availabilityError ? (
+        <p className={styles.error} role="alert">
+          {availabilityError}{' '}
+          <button type="button" className={styles.textButton} onClick={reloadAvailability}>Повторить</button>
+        </p>
+      ) : !unavailable && <p role="status">Загружаем доступные даты…</p>}
+      {startDate && (
+        <dl className={styles.bookingSummary}>
+          <div><dt>Начало аренды</dt><dd>{dateFormat.format(new Date(startDate))}</dd></div>
+          <div><dt>Возврат</dt><dd>{endDate ? dateFormat.format(new Date(endDate)) : 'Выберите дату'}</dd></div>
+          {endDate && (
+            <>
+              <div><dt>Оплачиваемых дней</dt><dd>{days}</dd></div>
+              <div><dt>Предварительная стоимость</dt><dd>{priceFormat.format(equipment.pricePerDay * days)}</dd></div>
+            </>
+          )}
+        </dl>
+      )}
+      {bookingError && <p className={styles.error} role="alert">{bookingError}</p>}
+      {!loading && canBook && (
+        <button type="button" className={styles.bookButton} disabled={!validPeriod || submitting} onClick={book}>
+          {submitting ? 'Отправляем заявку…' : 'Забронировать'}
         </button>
-
-        <div className={styles.contentLayout}>
-          
-          {/* Левая колонка: Большое фото */}
-          <div className={styles.imageSection}>
-            {equipment.imageUrl ? (
-              <img 
-                src={equipment.imageUrl} 
-                alt={equipment.name} 
-                className={styles.mainImage} 
-              />
-            ) : (
-              <div className={styles.imagePlaceholder}>
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                  <polyline points="21 15 16 10 5 21"></polyline>
-                </svg>
-                <span>Фото недоступно</span>
-              </div>
-            )}
-          </div>
-
-          {/* Правая колонка: Данные */}
-          <div className={styles.infoSection}>
-            <div className={styles.categoryBadge}>
-              {CATEGORY_LABELS[equipment.category] || equipment.category}
-            </div>
-            
-            <h1 className={styles.title}>{equipment.name}</h1>
-            
-            <div className={styles.priceBlock}>
-              <span className={styles.price}>{formatPrice(equipment.pricePerDay)}</span>
-              <span className={styles.currency}>₽</span>
-              <span className={styles.perDay}>/ сутки</span>
-            </div>
-
-            <div className={styles.divider}></div>
-
-            <div className={styles.descriptionBlock}>
-              <h3>Описание</h3>
-              <p>{equipment.description || 'Описание не указано.'}</p>
-            </div>
-
-            {/* Карточка владельца */}
-            <div className={styles.ownerBlock}>
-              <h3>Владелец</h3>
-              <div className={styles.ownerCard}>
-                <div className={styles.ownerAvatar}>
-                  {equipment.owner?.name?.charAt(0).toUpperCase() || '?'}
-                </div>
-                <div className={styles.ownerDetails}>
-                  <span className={styles.ownerName}>{equipment.owner?.name || 'Пользователь'}</span>
-                  {equipment.owner?.email && (
-                    <span className={styles.ownerEmail}>{equipment.owner.email}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Блок действия */}
-            <div className={styles.actionBlock}>
-              {isOwner ? (
-                <button className={styles.editButton} onClick={() => navigate(`/equipment/${id}/edit`)}>
-                  Редактировать объявление
-                </button>
-              ) : (
-                <>
-                  <button className={styles.bookButton}>
-                    Забронировать
-                  </button>
-                  <p className={styles.hint}>Вы сможете выбрать даты на следующем шаге</p>
-                </>
-              )}
-            </div>
-
-          </div>
-        </div>
-      </div>
+      )}
+      {!loading && !user && (
+        <Link className={styles.bookButton} to="/login" state={{ from: location }}>Войти для бронирования</Link>
+      )}
+      {!loading && user && !canBook && (
+        <p className={styles.hint}>{ownEquipment ? 'Это ваше объявление.' : 'Бронирование доступно арендаторам.'}</p>
+      )}
     </div>
   );
-};
+}
 
-export default EquipmentDetailsPage;
+function EquipmentDetailsContent({ id }) {
+  const [equipment, setEquipment] = useState(null);
+  const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get(`/api/equipment/${encodeURIComponent(id)}`, { signal: controller.signal, skipAuth: true })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setEquipment(data);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setError(error.response?.status === 404
+            ? 'Оборудование не найдено.'
+            : apiError(error, 'Не удалось загрузить оборудование.'));
+        }
+      });
+    return () => controller.abort();
+  }, [id, version]);
+
+  return (
+    <main className={styles.pageWrapper}>
+      <div className={styles.container}>
+        <Link className={styles.backButton} to="/">← В каталог</Link>
+        {error ? (
+          <div className={styles.centerMessage} role="alert">
+            <p>{error}</p>
+            <button type="button" className={styles.textButton} onClick={() => {
+              setError('');
+              setVersion((previousVersion) => previousVersion + 1);
+            }}>Повторить</button>
+          </div>
+        ) : !equipment ? (
+          <p className={styles.centerMessage} role="status">Загружаем оборудование…</p>
+        ) : (
+          <div className={styles.contentLayout}>
+            <div className={styles.imageSection}>
+              {equipment.imageUrl && !imageFailed ? (
+                <img src={equipment.imageUrl} alt={equipment.title} className={styles.mainImage}
+                  onError={() => setImageFailed(true)} />
+              ) : <ImagePlaceholder />}
+            </div>
+            <div className={styles.infoSection}>
+              <span className={styles.categoryBadge}>{CATEGORY_LABELS[equipment.category] || equipment.category}</span>
+              <h1 className={styles.title}>{equipment.title}</h1>
+              <div className={styles.priceBlock}>
+                <span className={styles.price}>{priceFormat.format(equipment.pricePerDay)}</span>
+                <span className={styles.perDay}>/ сутки</span>
+              </div>
+              <section className={styles.descriptionBlock}>
+                <h2>Описание</h2>
+                <p>{equipment.description || 'Описание не указано.'}</p>
+              </section>
+              <section className={styles.ownerBlock}>
+                <h2>Владелец</h2>
+                <div className={styles.ownerCard}>
+                  <span className={styles.ownerAvatar} aria-hidden="true">
+                    {equipment.owner?.name?.charAt(0).toUpperCase() || '?'}
+                  </span>
+                  <span className={styles.ownerName}>{equipment.owner?.name || 'Пользователь'}</span>
+                </div>
+              </section>
+              <EquipmentBooking equipment={equipment} />
+            </div>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export default function EquipmentDetailsPage() {
+  const { id } = useParams();
+  return <EquipmentDetailsContent key={id} id={id} />;
+}

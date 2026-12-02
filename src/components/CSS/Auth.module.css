@@ -1,89 +1,142 @@
-.auth {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+.page {
+  display: grid;
+  place-items: start center;
+  padding: clamp(24px, 6vw, 72px) 16px;
 }
 
-.sign {
-  display: flex;
-  border: thin solid #D9D9D9;
-  border-radius: 14px;
-  width: 300px;
-  height: 50px;
+.card {
+  width: min(100%, 440px);
+  padding: clamp(20px, 6vw, 36px);
+  background: #fff;
+  border: 1px solid #dce5f1;
+  border-radius: 24px;
+  color: #17213d;
+}
 
-  justify-content: center;
+.card h1 {
+  margin: 0 0 24px;
+  font-size: clamp(24px, 5vw, 32px);
+}
+
+.card p {
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+.card a {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.form label,
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.form input:not([type='radio']) {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #b7c8e0;
+  border-radius: 12px;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  background: #fff;
+}
+
+.form input:focus-visible,
+.card button:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.password {
+  position: relative;
+}
+
+.form .password input:not([type='radio']) {
+  padding-right: 52px;
+}
+
+.password button {
+  position: absolute;
+  inset: 3px 4px 3px auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password button:hover {
+  background: #eef4ff;
+}
+
+.password img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.form small {
+  margin-top: -10px;
+  color: #465777;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid #b7c8e0;
+  border-radius: 12px;
+}
+
+.roles legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.roles label {
+  display: flex;
   align-items: center;
-
+  font-weight: 400;
 }
 
-#form p {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-}
-
-#uppear {
-    border: solid 1.5px #D9D9D9;
-    border-radius: 14px;
-    width: 200px;
-    height: 50px;
-}
-
-input::placeholder {
-    font-size: 12px;
-    color: black;
-}
-
-.eye {
-    width: 40px;
-    height: 40px;
-}
-
-.offSet {
-    margin-left: 40px;
-    gap: 10px;
-}
-
-button.enter {
-    width: 200px;
-    height: 50px;
-
-    border-color: black;
-    border-radius: 14px;
-    background-color: #1B74F8;
-}
-
-button.enter:hover {
-    background-color: #6ea8ff;
-}
-
-.lowerButtons {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
+.primary {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
   border-radius: 14px;
-  width: 410px;
-
-  gap: 10px;
-  margin: 40px 0;
+  background: #1d4ed8;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.lowerButtons button {
-    width: 100%;
-    height: 50px;
-
-    border-color: black;
-    border-radius: 14px;
-    background-color: white;
+.primary:hover:not(:disabled) {
+  background: #183cb1;
 }
 
-
-
-
-.error {
-    border: 2px solid red;
+.primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
-
-
+.card .error {
+  margin-top: 0;
+  color: #a92329;
+}

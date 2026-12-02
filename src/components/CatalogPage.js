@@ -1,157 +1,131 @@
-import { useState, useMemo } from 'react';
-import ProductCard from './ProductCard'; // Используем карточку из прошлого шага
-import UppearBar from './UppearBar';
+import { useEffect, useState } from 'react';
+import api, { apiError } from '../api';
+import ProductCard from './ProductCard';
+import { CATEGORY_LABELS } from './productUtils';
 import styles from './CSS/CatalogPage.module.css';
 
-// Временные данные (моки), пока нет бэкенда
-const MOCK_DATA = [
-  { id: 1, name: 'Светодиодный прожектор', category: 'LIGHTING', pricePerDay: 850, imageUrl: 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=80&w=400' },
-  { id: 2, name: 'Портативная колонка', category: 'SOUND', pricePerDay: 1200, imageUrl: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&q=80&w=400' },
-  { id: 3, name: 'Проектор Epson EB-FH06', category: 'PHOTO_VIDEO', pricePerDay: 1500, imageUrl: 'https://images.unsplash.com/photo-1535016120720-40c746765275?auto=format&fit=crop&q=80&w=400' },
-  { id: 4, name: 'Дым-машина', category: 'SPECIAL_EFFECTS', pricePerDay: 1000, imageUrl: null }, // null вызовет заглушку
-];
+const EMPTY_FILTERS = { search: '', category: '', minPrice: '', maxPrice: '', startDate: '', endDate: '' };
 
-// Словарь категорий для выпадающего списка
-const CATEGORIES = [
-  { code: 'ALL', label: 'Все категории' },
-  { code: 'LIGHTING', label: 'Световое оборудование' },
-  { code: 'SOUND', label: 'Звуковое оборудование' },
-  { code: 'PHOTO_VIDEO', label: 'Фото- и видеотехника' },
-  { code: 'SPECIAL_EFFECTS', label: 'Оборудование для спецэффектов' },
-  { code: 'POWER', label: 'Электропитание' },
-  { code: 'STAGE_PROJECTION', label: 'Сценическое и проекционное оборудование' },
-  { code: 'EVENT_FURNITURE', label: 'Мебель и оборудование для мероприятий' },
-  { code: 'OTHER', label: 'Другое' },
-];
+function validateFilters({ minPrice, maxPrice, startDate, endDate }) {
+  if (Number(minPrice) < 0 || Number(maxPrice) < 0 || (minPrice && maxPrice && Number(minPrice) > Number(maxPrice))) {
+    return 'Укажите корректный диапазон цены.';
+  }
+  if (Boolean(startDate) !== Boolean(endDate)) {
+    return 'Выберите дату начала и дату возврата.';
+  }
+  if (startDate && startDate >= endDate) {
+    return 'Дата возврата должна быть позже даты начала.';
+  }
+  return '';
+}
 
-const CatalogPage = () => {
-  // Состояния для фильтров
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
-  const [priceFrom, setPriceFrom] = useState('');
-  const [priceTo, setPriceTo] = useState('');
+export default function CatalogPage() {
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState(null);
+  const filterError = validateFilters(filters);
+  const hasFilters = Object.entries(filters).some(([name, value]) => name === 'search' ? value.trim() : value);
+  const isPending = result?.filters !== filters || result?.attempt !== attempt;
 
-  // Фильтрация моковых данных
-  const filteredEquipment = useMemo(() => {
-    return MOCK_DATA.filter((item) => {
-      const matchCategory = selectedCategory === 'ALL' || item.category === selectedCategory;
-      const matchSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      const matchPriceFrom = priceFrom === '' || item.pricePerDay >= Number(priceFrom);
-      const matchPriceTo = priceTo === '' || item.pricePerDay <= Number(priceTo);
+  useEffect(() => {
+    if (filterError) return undefined;
 
-      return matchCategory && matchSearch && matchPriceFrom && matchPriceTo;
-    });
-  }, [searchQuery, selectedCategory, priceFrom, priceTo]);
+    const controller = new AbortController();
+    const params = Object.fromEntries(
+      Object.entries({ ...filters, search: filters.search.trim() }).filter(([, value]) => value !== '')
+    );
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await api.get('/api/equipment', { params, signal: controller.signal, skipAuth: true });
+        if (!controller.signal.aborted) setResult({ filters, attempt, items: data });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setResult({ filters, attempt, error: apiError(error, 'Не удалось загрузить каталог.') });
+        }
+      }
+    }, params.search ? 350 : 0);
 
-  // Функция сброса фильтров
-  const handleReset = () => {
-    setSearchQuery('');
-    setSelectedCategory('ALL');
-    setPriceFrom('');
-    setPriceTo('');
-  };
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [filters, attempt, filterError]);
+
+  const updateFilter = ({ target: { name, value } }) => setFilters(previous => ({ ...previous, [name]: value }));
+  const reset = () => setFilters(EMPTY_FILTERS);
+  const priceInput = (name, label) => (
+    <input type="number" min="0" step="0.01" name={name} aria-label={label}
+      className={styles.inputField} placeholder={label} value={filters[name]} onChange={updateFilter} />
+  );
+  const dateInput = (name, label) => (
+    <label className={styles.filterGroup}>
+      {label}
+      <input type="date" name={name} className={styles.inputField} value={filters[name]} onChange={updateFilter} />
+    </label>
+  );
 
   return (
-    <>
-    <UppearBar/>
-    <div className={styles.pageWrapper}>
+    <main className={styles.pageWrapper}>
       <div className={styles.container}>
-        
         <h1 className={styles.title}>Каталог оборудования</h1>
-
-        {/* Панель поиска и фильтров */}
-        <div className={styles.filtersBox}>
-          {/* Строка поиска */}
+        <section className={styles.filtersBox} aria-label="Поиск и фильтры">
           <div className={styles.searchRow}>
-            <svg className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <svg aria-hidden="true" className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
             </svg>
-            <input
-              type="text"
-              className={styles.searchInput}
-              placeholder="Поиск по названию оборудования"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+            <input type="search" name="search" aria-label="Поиск по названию оборудования" className={styles.searchInput}
+              placeholder="Поиск по названию оборудования" value={filters.search} onChange={updateFilter} />
           </div>
-
-          {/* Выпадающие списки и инпуты */}
-          <div className={styles.filterRow}>
-            <div className={styles.filterGroup}>
-              <label>Категория</label>
-              <select 
-                className={styles.inputField} 
-                value={selectedCategory} 
-                onChange={(e) => setSelectedCategory(e.target.value)}
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat.code} value={cat.code}>{cat.label}</option>
-                ))}
+          <button type="button" className={styles.toggleButton} aria-expanded={filtersOpen}
+            aria-controls="catalog-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+            Фильтры
+          </button>
+          <div id="catalog-filters" className={`${styles.filterRow} ${filtersOpen ? styles.filtersOpen : ''}`}>
+            <label className={styles.filterGroup}>
+              Категория
+              <select name="category" className={styles.inputField} value={filters.category} onChange={updateFilter}>
+                <option value="">Все категории</option>
+                {Object.entries(CATEGORY_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </select>
-            </div>
-
-            <div className={styles.filterGroup}>
-              <label>Цена за сутки, ₽</label>
+            </label>
+            <fieldset className={styles.filterGroup}>
+              <legend>Цена за сутки, ₽</legend>
               <div className={styles.priceInputs}>
-                <input 
-                  type="number" 
-                  className={styles.inputField} 
-                  placeholder="От" 
-                  value={priceFrom}
-                  onChange={(e) => setPriceFrom(e.target.value)}
-                />
-                <input 
-                  type="number" 
-                  className={styles.inputField} 
-                  placeholder="До" 
-                  value={priceTo}
-                  onChange={(e) => setPriceTo(e.target.value)}
-                />
+                {priceInput('minPrice', 'От')}
+                {priceInput('maxPrice', 'До')}
               </div>
-            </div>
-
-            {/* Период аренды (календарь-заглушка, как просили) */}
-            <div className={styles.filterGroup} style={{ flexGrow: 1 }}>
-              <label>Период аренды</label>
-              <div className={styles.dateInputWrapper}>
-                <input type="text" className={styles.inputField} placeholder="Выберите даты" disabled />
-                <svg className={styles.calendarIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-              </div>
-            </div>
-
-            <button className={styles.resetButton} onClick={handleReset}>
-              Сбросить
-            </button>
+            </fieldset>
+            {dateInput('startDate', 'Начало аренды')}
+            {dateInput('endDate', 'Возврат')}
+            <button type="button" className={styles.resetButton} onClick={reset}>Сбросить</button>
           </div>
-        </div>
+        </section>
 
-        {/* Счетчик найденного */}
-        <p className={styles.resultsCount}>
-          Найдено {filteredEquipment.length} объявления
-        </p>
-
-        {/* Сетка карточек */}
-        {filteredEquipment.length > 0 ? (
+        {filterError ? <p className={styles.error} role="alert">{filterError}</p> : isPending ? (
+          <>
+            <p className={styles.resultsCount} role="status">{hasFilters ? 'Поиск оборудования…' : 'Загрузка каталога…'}</p>
+            <div className={styles.grid} aria-hidden="true">
+              {Array.from({ length: 4 }, (_, index) => <div key={index} className={styles.skeleton}><span /><span /><span /></div>)}
+            </div>
+          </>
+        ) : result.error ? (
+          <div className={styles.emptyState}>
+            <p role="alert">{result.error}</p>
+            <button type="button" className={styles.resetButton} onClick={() => setAttempt(attempt + 1)}>Повторить</button>
+          </div>
+        ) : result.items.length ? (
           <div className={styles.grid}>
-            {filteredEquipment.map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
+            {result.items.map(item => <ProductCard key={item.id} product={item} />)}
           </div>
         ) : (
-          <div className={styles.emptyState}>По вашему запросу ничего не найдено</div>
+          <div className={styles.emptyState} role="status">
+            <h2>{hasFilters ? 'Ничего не найдено' : 'В каталоге пока нет объявлений'}</h2>
+            {hasFilters && <button type="button" className={styles.resetButton} onClick={reset}>Сбросить фильтры</button>}
+          </div>
         )}
-
       </div>
-    </div>
-    </>
+    </main>
   );
-};
-
-export default CatalogPage;
+}

@@ -1,46 +1,59 @@
-import styles from './CSS/Auth.module.css'
 import { useState } from 'react';
-import UppearBar from "./UppearBar"
-import { Link } from 'react-router-dom';
-import vis from '../icons/vis.png';
-import invis from '../icons/invis.png';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { apiError } from '../api';
+import PasswordField from './PasswordField';
+import styles from './CSS/Auth.module.css';
 
+export default function Auth() {
+  const { login, loading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-const Auth = () => {
-    const [showPass1, showPassSet1] = useState(false)
-    const [showPass2, showPassSet2] = useState(false)
-    const changePass = (el, func, val) => {
-      el.preventDefault();
-      func(!val)
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') ?? '').trim();
+    setSubmitting(true);
+    setError('');
+    try {
+      await login({ email, password: String(form.get('password') ?? '') });
+      navigate(location.state?.from || '/catalog', { replace: true });
+    } catch (requestError) {
+      const status = requestError.response?.status;
+      if (status === 403) {
+        navigate('/check-email', { state: { email, from: location.state?.from } });
+      } else if (status === 401) {
+        setError('Неверная электронная почта или пароль.');
+      } else if (status === 429) {
+        setError('Слишком много попыток. Попробуйте позже.');
+      } else {
+        setError(apiError(requestError, 'Не удалось войти. Попробуйте ещё раз.'));
+      }
+    } finally {
+      setSubmitting(false);
     }
+  }
 
-    return (
-      <>
-        <div className={styles.auth}>
-          <div className={styles.sign}>
-            <h3>Вход в систему</h3>
-          </div>  
-          <form id={styles.form}>
-            <p>
-              <input type="text" placeholder="Введите эл. почту" id={styles.uppear}/>
-            </p>
-            <p className={styles.offSet}>
-              <input type={showPass1 == 0 ? "password" : "text"} placeholder="Введите пароль" id={styles.uppear}/>
-              <img className='eye' src={showPass1 == 1 ? vis : invis} onClick={(el) => changePass(el, showPassSet1, showPass1)}/> 
-            </p> 
-          </form>
-
-          <button className={styles.enter}>Вход</button>
-          
-          <div className={styles.lowerButtons}>
-          <Link to="/reg" >
-            <button onClick={{}}>Нет аккаунта? Зарегистрироваться</button>
-          </Link> 
-          <button>Забыли пароль?</button>
-          </div>
-        </div>
-      </>  
-    )
+  return (
+    <main className={styles.page}>
+      <section className={styles.card}>
+        <h1>Вход в систему</h1>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <label>
+            Электронная почта
+            <input name="email" type="email" autoComplete="email" maxLength={255} required />
+          </label>
+          <PasswordField name="password" autoComplete="current-password">Пароль</PasswordField>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <button className={styles.primary} disabled={loading || submitting}>
+            {submitting ? 'Входим…' : 'Войти'}
+          </button>
+        </form>
+        <p>Нет аккаунта? <Link to="/register" state={location.state}>Зарегистрироваться</Link></p>
+      </section>
+    </main>
+  );
 }
-
-export default Auth;
