@@ -49,6 +49,21 @@ test('opens the catalog and renders its empty state', async () => {
   expect(await screen.findByText('В каталоге пока нет объявлений')).toBeInTheDocument();
 });
 
+test.each([
+  ['Aa1!' + 'a'.repeat(69), 72],
+  ['Аа1!' + 'а'.repeat(34), 37],
+])('reports the registration password limit in characters', (password, maxCharacters) => {
+  openPage('/register');
+  fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Анна' } });
+  fireEvent.change(screen.getByLabelText('Электронная почта'), { target: { value: 'anna@example.com' } });
+  fireEvent.change(screen.getByLabelText('Пароль', { exact: true }), { target: { value: password } });
+  fireEvent.change(screen.getByLabelText('Повторите пароль'), { target: { value: password } });
+  fireEvent.click(screen.getByRole('button', { name: 'Зарегистрироваться' }));
+
+  expect(screen.getByRole('alert')).toHaveTextContent(`Допустимое количество символов — ${maxCharacters}.`);
+  expect(api.post).not.toHaveBeenCalled();
+});
+
 test('redirects guests from owner pages to login', async () => {
   openPage('/add-equipment');
   await waitFor(() => expect(window.location.pathname).toBe('/login'));

@@ -5,6 +5,7 @@ import PasswordField from './PasswordField';
 import styles from './CSS/Auth.module.css';
 
 const passwordPattern = /^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\p{Nd})(?=.*[\p{P}\p{S}])\S+$/u;
+const MAX_PASSWORD_BYTES = 72;
 
 export default function Reg() {
   const location = useLocation();
@@ -28,9 +29,15 @@ export default function Reg() {
       setError('Пароли не совпадают.');
       return;
     }
-    if (password.length < 8 || !passwordPattern.test(password) ||
-        new TextEncoder().encode(password).length > 72) {
-      setError('Пароль должен содержать от 8 символов, включая заглавную и строчную буквы, цифру и спецсимвол. Пробелы запрещены. Максимум — 72 байта.');
+    if (password.length < 8 || !passwordPattern.test(password)) {
+      setError('Пароль должен содержать от 8 символов, включая заглавную и строчную буквы, цифру и спецсимвол. Пробелы запрещены.');
+      return;
+    }
+
+    const { read } = new TextEncoder().encodeInto(password, new Uint8Array(MAX_PASSWORD_BYTES));
+    if (read < password.length) {
+      const maxCharacters = Array.from(password.slice(0, read)).length;
+      setError(`Слишком длинный пароль. Допустимое количество символов — ${maxCharacters}.`);
       return;
     }
 
