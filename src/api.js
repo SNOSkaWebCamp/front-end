@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 const TOKEN_KEY = 'equipment-rental-token';
+export const MAIL_REQUEST_TIMEOUT_MS = 30000;
 
 export function getAuthToken() {
   return localStorage.getItem(TOKEN_KEY);

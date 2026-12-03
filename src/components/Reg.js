@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import api, { apiError } from '../api';
+import api, { apiError, MAIL_REQUEST_TIMEOUT_MS } from '../api';
 import PasswordField from './PasswordField';
 import { passwordError } from './passwordValidation';
 import styles from './CSS/Auth.module.css';
@@ -36,8 +36,14 @@ export default function Reg() {
     setSubmitting(true);
     setError('');
     try {
-      await api.post('/api/auth/register', { name, email, password, role }, { skipAuth: true });
-      navigate('/check-email', { state: { email, from: location.state?.from }, replace: true });
+      const { data } = await api.post('/api/auth/register', { name, email, password, role }, {
+        skipAuth: true,
+        timeout: MAIL_REQUEST_TIMEOUT_MS,
+      });
+      navigate('/check-email', {
+        state: { email, verificationToken: data.verificationToken, from: location.state?.from },
+        replace: true,
+      });
     } catch (requestError) {
       const status = requestError.response?.status;
       if (status === 409) setError('Эта электронная почта уже зарегистрирована.');

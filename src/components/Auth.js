@@ -23,8 +23,9 @@ export default function Auth() {
       navigate(location.state?.from || '/catalog', { replace: true });
     } catch (requestError) {
       const status = requestError.response?.status;
-      if (status === 403) {
-        navigate('/check-email', { state: { email, from: location.state?.from } });
+      const verificationToken = requestError.response?.data?.verificationToken;
+      if (status === 403 && verificationToken) {
+        navigate('/check-email', { state: { email, verificationToken, from: location.state?.from } });
       } else if (status === 401) {
         setError('Неверная электронная почта или пароль.');
       } else if (status === 429) {

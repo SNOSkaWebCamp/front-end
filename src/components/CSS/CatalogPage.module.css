@@ -97,6 +97,11 @@
   padding: 0;
 }
 
+.sortGroup {
+  width: min(100%, 220px);
+  margin: 0 0 16px auto;
+}
+
 .priceInputs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

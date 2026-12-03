@@ -27,7 +27,7 @@ test('confirms the emailed code and opens the catalog with an authenticated prof
   api.post.mockResolvedValue({ data: { accessToken: 'confirmed-session' } });
   api.get.mockResolvedValue({ data: { name: 'Анна', role: 'owner' } });
   render(
-    <MemoryRouter initialEntries={[{ pathname: '/check-email', state: { email: 'anna@example.com' } }]}>
+    <MemoryRouter initialEntries={[{ pathname: '/check-email', state: { email: 'anna@example.com', verificationToken: 'pending-session' } }]}>
       <AuthProvider>
         <Routes>
           <Route path="/check-email" element={<VerifyEmail />} />
@@ -38,18 +38,12 @@ test('confirms the emailed code and opens the catalog with an authenticated prof
   );
 
   fireEvent.change(screen.getByLabelText('Код из письма'), { target: { value: '01234567' } });
-  fireEvent.change(screen.getByLabelText('Пароль для входа'), { target: { value: 'StrongPass1!' } });
-  fireEvent.change(screen.getByLabelText('Повторите пароль'), { target: { value: 'OtherPass1!' } });
-  fireEvent.click(screen.getByRole('button', { name: /подтвердить почту/i }));
-  expect(screen.getByRole('alert')).toHaveTextContent('Пароли не совпадают');
-  expect(api.post).not.toHaveBeenCalled();
-
-  fireEvent.change(screen.getByLabelText('Повторите пароль'), { target: { value: 'StrongPass1!' } });
+  expect(screen.queryByLabelText(/пароль/i)).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /подтвердить почту/i }));
   expect(await screen.findByRole('heading', { name: 'Каталог для Анна' })).toBeVisible();
   expect(api.post).toHaveBeenCalledTimes(1);
   expect(api.post).toHaveBeenCalledWith('/api/auth/verify-email', {
-    email: 'anna@example.com', code: '01234567', password: 'StrongPass1!',
+    email: 'anna@example.com', code: '01234567', verificationToken: 'pending-session',
   }, { skipAuth: true });
   expect(setAuthToken).toHaveBeenCalledWith('confirmed-session');
   expect(api.get).toHaveBeenCalledWith('/api/auth/me');

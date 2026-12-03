@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './CSS/ProductCard.module.css';
+import EquipmentRating from './EquipmentRating';
 import { CATEGORY_LABELS, ImagePlaceholder } from './productUtils';
 
 const priceFormat = new Intl.NumberFormat('ru-RU');
@@ -19,6 +20,7 @@ export default function ProductCard({ product }) {
       <div className={styles.content}>
         <h2 className={styles.title} title={title}>{title}</h2>
         <span className={styles.category}>{CATEGORY_LABELS[category] || category}</span>
+        <EquipmentRating equipment={product} />
         <div className={styles.bottomBlock}>
           <div className={styles.priceRow}>
             <span className={styles.price}>{priceFormat.format(pricePerDay)} ₽</span>

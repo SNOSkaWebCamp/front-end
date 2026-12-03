@@ -46,6 +46,15 @@ test('opens the catalog and renders its empty state', async () => {
   expect(await screen.findByText('В каталоге пока нет объявлений')).toBeInTheDocument();
 });
 
+test('requests the selected catalog sort', async () => {
+  openPage('/catalog');
+  await screen.findByText('В каталоге пока нет объявлений');
+  fireEvent.change(screen.getByRole('combobox', { name: 'Сортировка' }), { target: { value: 'price_desc' } });
+  await waitFor(() => expect(api.get).toHaveBeenLastCalledWith('/api/equipment', expect.objectContaining({
+    params: { sort: 'price_desc' },
+  })));
+});
+
 test.each([
   ['Aa1!' + 'a'.repeat(69), 72],
   ['Аа1!' + 'а'.repeat(34), 37],
@@ -164,7 +173,7 @@ test('sends search and category parameters to the equipment API', async () => {
   await screen.findByText('Ничего не найдено');
   expect(api.get).toHaveBeenCalledTimes(2);
   expect(api.get).toHaveBeenLastCalledWith('/api/equipment', expect.objectContaining({
-    params: { search: 'Проектор', category: 'PHOTO_VIDEO' }, skipAuth: true,
+    params: { search: 'Проектор', category: 'PHOTO_VIDEO', sort: 'newest' }, skipAuth: true,
   }));
 });
 

@@ -4,7 +4,7 @@ import ProductCard from './ProductCard';
 import { CATEGORY_LABELS } from './productUtils';
 import styles from './CSS/CatalogPage.module.css';
 
-const EMPTY_FILTERS = { search: '', category: '', minPrice: '', maxPrice: '', startDate: '', endDate: '' };
+const EMPTY_FILTERS = { search: '', category: '', minPrice: '', maxPrice: '', startDate: '', endDate: '', sort: 'newest' };
 
 function validateFilters({ minPrice, maxPrice, startDate, endDate }) {
   if (Number(minPrice) < 0 || Number(maxPrice) < 0 || (minPrice && maxPrice && Number(minPrice) > Number(maxPrice))) {
@@ -25,7 +25,7 @@ export default function CatalogPage() {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
   const filterError = validateFilters(filters);
-  const hasFilters = Object.entries(filters).some(([name, value]) => name === 'search' ? value.trim() : value);
+  const hasFilters = Object.entries(filters).some(([name, value]) => name !== 'sort' && value.trim());
   const isPending = result?.filters !== filters || result?.attempt !== attempt;
 
   useEffect(() => {
@@ -103,6 +103,15 @@ export default function CatalogPage() {
           </div>
         </section>
 
+        <label className={`${styles.filterGroup} ${styles.sortGroup}`}>
+          Сортировка
+          <select name="sort" className={styles.inputField} value={filters.sort} onChange={updateFilter}>
+            <option value="newest">Сначала новые</option>
+            <option value="oldest">Сначала старые</option>
+            <option value="price_asc">Сначала дешевле</option>
+            <option value="price_desc">Сначала дороже</option>
+          </select>
+        </label>
         {filterError ? <p className={styles.error} role="alert">{filterError}</p> : isPending ? (
           <>
             <p className={styles.resultsCount} role="status">{hasFilters ? 'Поиск оборудования…' : 'Загрузка каталога…'}</p>

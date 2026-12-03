@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import api, { apiError } from '../api';
 import { useAuth } from '../auth/AuthContext';
+import EquipmentRating from './EquipmentRating';
 import BookingCalendar from './BookingCalendar';
 import { overlapsBooking, rentalDays, todayDate } from './bookingDates';
 import { CATEGORY_LABELS, ImagePlaceholder } from './productUtils';
@@ -124,6 +125,7 @@ function EquipmentBooking({ equipment }) {
 }
 
 function EquipmentDetailsContent({ id }) {
+  const { user, loading } = useAuth();
   const [equipment, setEquipment] = useState(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
@@ -133,7 +135,7 @@ function EquipmentDetailsContent({ id }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    api.get(`/api/equipment/${encodeURIComponent(id)}`, { signal: controller.signal, skipAuth: true })
+    api.get(`/api/equipment/${encodeURIComponent(id)}`, { signal: controller.signal, skipAuth: !user })
       .then(({ data }) => {
         if (!controller.signal.aborted) setEquipment(data);
       })
@@ -145,7 +147,7 @@ function EquipmentDetailsContent({ id }) {
         }
       });
     return () => controller.abort();
-  }, [id, version]);
+  }, [id, version, user]);
 
   return (
     <main className={styles.pageWrapper}>
@@ -178,6 +180,8 @@ function EquipmentDetailsContent({ id }) {
             <div className={styles.infoSection}>
               <span className={styles.categoryBadge}>{CATEGORY_LABELS[equipment.category] || equipment.category}</span>
               <h1 className={styles.title}>{equipment.title}</h1>
+              <EquipmentRating key={`${id}-${user?.id ?? 'guest'}`} equipment={equipment}
+                editable={!loading && user?.role === 'RENTER'} onChange={setEquipment} />
               <div className={styles.priceBlock}>
                 <span className={styles.price}>{priceFormat.format(equipment.pricePerDay)}</span>
                 <span className={styles.perDay}>/ сутки</span>
