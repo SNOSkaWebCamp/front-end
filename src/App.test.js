@@ -186,7 +186,7 @@ test('publishes equipment and opens the owner list after API success', async () 
 
   fireEvent.change(screen.getByLabelText('Название'), { target: { value: 'Проектор' } });
   fireEvent.change(screen.getByLabelText('Описание'), { target: { value: 'С пультом' } });
-  fireEvent.change(screen.getByLabelText('Цена за сутки, ₽'), { target: { value: '1500' } });
+  fireEvent.change(screen.getByLabelText('Цена за сутки, ₽'), { target: { value: '1000000000.01' } });
   fireEvent.change(screen.getByLabelText('Категория'), { target: { value: 'PHOTO_VIDEO' } });
   Object.defineProperties(URL, {
     createObjectURL: { configurable: true, value: jest.fn(() => 'blob:photo') },
@@ -195,13 +195,18 @@ test('publishes equipment and opens the owner list after API success', async () 
   const image = new File(['image'], 'photo.png', { type: 'image/png' });
   fireEvent.change(screen.getByLabelText('Фотография'), { target: { files: [image] } });
   fireEvent.click(screen.getByRole('button', { name: 'Опубликовать' }));
+  expect(screen.getByText('Цена за сутки не должна превышать 1 000 000 000 ₽.')).toBeInTheDocument();
+  expect(api.post).not.toHaveBeenCalled();
+
+  fireEvent.change(screen.getByLabelText('Цена за сутки, ₽'), { target: { value: '1000000000' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Опубликовать' }));
   expect(await screen.findByText('Оборудование опубликовано.')).toBeInTheDocument();
   expect(window.location.pathname).toBe('/my-equipment');
   const [path, body] = api.post.mock.calls[0];
   expect(path).toBe('/api/equipment');
   expect(body).toBeInstanceOf(FormData);
   expect(Object.fromEntries(body.entries())).toEqual({
-    title: 'Проектор', description: 'С пультом', pricePerDay: '1500',
+    title: 'Проектор', description: 'С пультом', pricePerDay: '1000000000',
     category: 'PHOTO_VIDEO', image,
   });
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo');

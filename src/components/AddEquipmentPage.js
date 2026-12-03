@@ -5,6 +5,7 @@ import { CATEGORY_LABELS, ImagePlaceholder } from './productUtils';
 import styles from './CSS/AddEquipmentPage.module.css';
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const MAX_PRICE_PER_DAY = 1_000_000_000;
 const PHOTO_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
 
 export default function AddEquipmentPage() {
@@ -76,6 +77,7 @@ function EquipmentForm({ editId }) {
     if (!title) fieldErrors.title = 'Введите название.';
     if (!description) fieldErrors.description = 'Добавьте описание.';
     if (!Number.isFinite(pricePerDay) || pricePerDay <= 0) fieldErrors.pricePerDay = 'Укажите цену больше нуля.';
+    else if (pricePerDay > MAX_PRICE_PER_DAY) fieldErrors.pricePerDay = 'Цена за сутки не должна превышать 1 000 000 000 ₽.';
     if (!category) fieldErrors.category = 'Выберите категорию.';
     if (!image && !editId) fieldErrors.image = 'Выберите файл фотографии.';
     else if (image && !PHOTO_EXTENSIONS.test(image.name)) fieldErrors.image = 'Выберите файл JPG, PNG или WebP.';
@@ -142,7 +144,8 @@ function EquipmentForm({ editId }) {
           <div className={styles.row}>
             <div className={styles.fieldGroup}>
               <label htmlFor="equipment-pricePerDay" className={styles.label}>Цена за сутки, ₽</label>
-              <input {...fieldProps('pricePerDay')} type="number" step="any" className={styles.input} placeholder="1500" />
+              <input {...fieldProps('pricePerDay')} type="number" step="any" max={MAX_PRICE_PER_DAY}
+                className={styles.input} placeholder="1500" />
               {fieldError('pricePerDay')}
             </div>
             <div className={styles.fieldGroup}>
